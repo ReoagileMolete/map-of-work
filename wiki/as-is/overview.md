@@ -1,45 +1,59 @@
 ---
-friendly_name: Current process overview
+friendly_name: Future-state overview
 generated:
   by: business-analysis/1.7.0
-  at: 2026-11-23T10:28:46Z
+  at: 2026-12-01T14:16:12Z
 verified:
   - by: human:reoagile@firtech.co.za
-    at: 2026-11-20T12:56:03Z
+    at: 2026-11-23T10:46:31Z
 sources:
-  - resource: /raw/cr057-municipal-statements-signed.pdf
-    title: Change Request Document — current process and CR057 scope
-  - resource: /raw/cr057-uat-statement-downloads.pdf
-    title: User Acceptance Testing — TC003 to TC012
+  - resource: /as-is/overview.md
+    title: Current Process Overview — CR057/UAT baseline
+  - resource: /to-be/seeds.md
+    title: Future Expansion Seeds — candidate municipalities and portal variation
+  - resource: /process-knowledge.md
+    title: Process knowledge — TO-BE portal onboarding and delivery patterns
 ---
 
-# Current Process Overview
+# Future-State Overview
 
-## Purpose and outcome
+## Objective
 
-The nightly process checks five live municipal customer portals for new invoices for McDonald’s South Africa locations. Every night at 22:00 Africa/Johannesburg time, it identifies invoices uploaded since the applicable prior checkpoint and retrieves newly available invoices; successful downloads are logged, and a daily Excel report shows the processing outcome. SAP invoice capture, cost-centre/GL allocation, and AP email are an adjacent process, not part of the nightly portal-check process; AP email is sent only after a person manually inputs the CC and GL allocation. The other 14 portals in the 19-portal inventory are the new automation scope for CR057, not part of the current process.
+The future collection workflow processes each statement request by municipality, account number, and billing period. It retrieves the municipality URL from the portal register, uses a UiPath credential asset, downloads and validates the correct PDF, checks for an existing record, and updates processing and delivery status with a link to the saved PDF. [Open the future process map](process.bpmn); `process.bpmn` is the source of truth for the model.
 
-## Current scope
+## Future-state boundary
 
-The 19-portal inventory defines the expanded automation scope: the five current production portals plus 14 additional municipalities to be automated under CR057. The five live portals are City of Johannesburg, City of Cape Town, eThekwini Municipality (Durban), City of Tshwane (Pretoria), and Ekurhuleni; the current nightly process checks these five only. The supplied inventory records URLs and high-level statement-access descriptions for all 19: 17 are described as “Download statement,” Polokwane as “View and print / Save as PDF,” and Setsoto as current and historical statement viewing with direct download unconfirmed. The signed CR057/UAT evidence validates the same five-portal baseline. Owners, account mappings, authentication/search rules, test accounts, and portal-specific validation for the 14 new portals remain open in `queries/open-questions.md`.
+The workflow keeps three agreed lanes: Orchestrator-coordinated workflow; portals and credentials; tracking, storage, email, and reporting. The first test starts manually from UiPath Studio; later scheduled runs use Orchestrator. Where a portal requires OTP, the process pauses for an authorised user to enter it. The future register is SQL Server, and saved invoice PDFs are held in a restricted SharePoint document library; the production SQL instance/schema, SharePoint site/library path, and access groups remain to be confirmed. Microsoft 365 Graph API is the selected email channel for invoice delivery to AP and the separate Finance run summary; mailbox identities, recipients, and required permissions remain open. Once the correct PDF is saved and linked to its register entry, the collection bot emails the invoice to the AP email address; a separate bot monitors that mailbox and picks the invoice up for processing. This handoff is automated, not manual. SAP handoff is tracked separately and does not delay collection completion. The five current portals remain the baseline; 14 CR057 additions are enabled together only after full-group UAT.
 
-## Trigger and flow
+The collection bot sends each correct saved invoice to the dedicated AP mailbox for the separate mailbox-monitoring bot; Microsoft 365 Graph API also sends Finance a separate post-run summary of collected and outstanding invoices. AP delivery is part of the collection design and has a separate delivery status; mailbox monitoring and pickup remain a downstream dependency. The AP mailbox identity, recipients, Graph permissions, and second bot's processing contract remain open. Finance-mailbox invoice intake is not included in the confirmed collection design.
 
-The process runs automatically every night at 22:00 Africa/Johannesburg time from the configured UiPath Orchestrator schedule; there is no manual trigger. It validates the QA SQL Server connection, loads the five current production portal/account work and the last successful login/checkpoint, and processes portal/account work sequentially. For each portal it logs in and searches for the configured account, then compares invoice dates with the last checkpoint. If a portal attempt cannot log in or retrieve an invoice, the automation retries that portal attempt once; if it still fails, it records the portal failure and reason and continues to the next of the five current portals. Newly available invoices are retrieved, successful outcomes are recorded in `StatementSummary`, and the portal checkpoint is updated according to the run outcome; the daily Excel report is sent to McDonald’s recipients. SAP capture, CC/GL allocation, and AP email occur in an adjacent process, outside this nightly portal run. The retry delay and exact reason-code fields are not yet specified.
+## Design status
 
-## Process map shape
+For each municipality/account/billing-period transaction, check the register before downloading again. A saved file and a prior sent-delivery record prevent duplicate storage or forwarding. A statement outcome may be saved, duplicate, possible revision, unavailable, or failed. Use municipality, account number, document type, and official document number where available to identify a duplicate; an identical PDF for the account and period may reuse its existing file, while a changed PDF with the same document number is flagged as a possible revision. Final matching fields depend on samples from each portal. One account can have several invoices in a billing period.
 
-BPMN model (user choice, 2026-11-20). The model of record is [`process.bpmn`](process.bpmn); it represents the current CR057/UAT flow and its known failure continuation path.
+If portal availability is false, follow a separate one-time retry branch; if still unavailable, record the reason and continue to the next account. An OTP-required route pauses for authorised-user action. Collection is complete when the correct PDF is saved and its link is recorded; SAP handoff status remains separate. Keep run, transaction, document, file, delivery, attempt-result, and municipality configuration records; processing and delivery statuses belong in the selected SQL Server register and link to PDFs in the selected restricted SharePoint document library. The production SQL instance/schema, SharePoint site/library path, and access groups remain to be confirmed.
 
-## Known rules
+## Operating outline
 
-- The process starts every night at 22:00 Africa/Johannesburg time.
-- The five existing production-live municipal portals are checked sequentially; 14 additional municipalities are the CR057 automation scope.
-- The invoice date is compared with the previous successful login/checkpoint to identify newly uploaded invoices.
-- Johannesburg account searches use Account Number and PIN according to the UAT evidence.
-- The other portal search rules remain client-master-list inputs where not evidenced.
-- A successful invoice download creates a `StatementSummary` record with Account Number, Municipality, Download Count, and Created Date/Time.
+1. Start the first test manually from UiPath Studio; for scheduled operation, Orchestrator starts the run and records the source Excel file and target billing period.
+2. Read account numbers as text to preserve leading zeros. Reuse the same transaction on retry, keyed by municipality, account number, and billing period; select the municipality URL and credential reference from the portal register/configuration.
+3. Check the register for the transaction/document before retrieval. If present, record the outcome and link to the existing file rather than downloading or delivering it again.
+4. Access the portal and enter portal-specific search criteria. If OTP is required, pause until the authorised user enters it; do not log the OTP.
+5. Check portal availability. If unavailable, retry once; if it remains unavailable, record the failed/unavailable result and move to the next account. If available, search, generate, and download the invoice for the requested billing period.
+6. Validate the PDF and its municipality, account, period, and document identity. Record saved, duplicate, possible revision, unavailable, or failed for the attempt; retain a failure reason and link a duplicate to its existing file.
+7. Save a new correct PDF, link it to its document and transaction records, update collection status, and send it to the dedicated bot mailbox. Track each delivery separately; retry an outstanding delivery from the saved file and skip deliveries already recorded as sent.
+8. Do not monitor or ingest invoices from a Finance mailbox; the collection bot sends saved portal invoices to AP, while the separate Finance summary is sent after each run. Route technical failures to Automation Support.
+9. Track the SAP handoff separately. Continue through all account transactions and close the run with its overall status.
 
-## Current pain points and scope tension
+The orchestration hand-off question (whether Maestro is needed between the three lanes), exact portal login/search/download steps for each municipality, OTP interaction mechanism, mailbox address/recipients, SAP handoff recipient/fields/transport, duplicate-match fields, and final register/storage technology remain open. SAP handoff must not hold up a correct PDF already saved and linked.
 
-The user-confirmed inventory contains five current production portals plus 14 additional portals to automate under CR057. The supplied inventory contains URLs and high-level statement-access descriptions for all 19. The signed CR057/UAT evidence documents the five-portal current baseline; owners, account mappings, authentication/search rules, test accounts, portal-specific configuration, UAT, and production enablement for the 14 new portals remain open.
+## Related design pages
+
+- [Portal onboarding](portal-onboarding.md) — outside the nightly process-map boundary
+- [Portal adapter architecture](portal-adapter-architecture.md)
+- [Transaction state model](transaction-state-model.md)
+- [Exception and recovery](exception-and-recovery.md)
+- [Controls and reconciliation](controls-and-reconciliation.md)
+- [KPIs and monitoring](kpis-and-monitoring.md)
+- [Future personas](personas.md)
+- [Proposed target changes](transformation-decisions.md)
