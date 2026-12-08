@@ -1,0 +1,244 @@
+{
+  "review": "draft",
+  "sections": {
+    "business-context": {
+      "sources": [
+        "as-is/overview.md",
+        "as-is/pain-points.md",
+        "to-be/overview.md",
+        "to-be/benefits.md"
+      ],
+      "sourceHash": "68c10a5f",
+      "sourceHashes": {
+        "as-is/overview.md": "20bae0cd",
+        "as-is/pain-points.md": "4b4d170e",
+        "to-be/overview.md": "62789a5c",
+        "to-be/benefits.md": "c617945b"
+      },
+      "sectionReprojToken": "g4",
+      "state": "synced"
+    },
+    "scope": {
+      "sources": [
+        "as-is/scope.md",
+        "entities/applications/",
+        "to-be/overview.md",
+        "to-be/design-decisions.md"
+      ],
+      "sourceHash": "4739bd82",
+      "sourceHashes": {
+        "as-is/scope.md": "ef2e06d1",
+        "entities/applications/": "69c04c53",
+        "to-be/overview.md": "62789a5c",
+        "to-be/design-decisions.md": "735fe495"
+      },
+      "sectionReprojToken": "g3",
+      "state": "synced"
+    },
+    "current-state": {
+      "sources": [
+        "as-is/overview.md",
+        "as-is/process.bpmn",
+        "as-is/steps/",
+        "as-is/metrics.md",
+        "as-is/pain-points.md"
+      ],
+      "sourceHash": "08eb907c",
+      "sourceHashes": {
+        "as-is/overview.md": "20bae0cd",
+        "as-is/process.bpmn": "0bc4cb3a",
+        "as-is/steps/": "e9656726",
+        "as-is/metrics.md": "4d229f5a",
+        "as-is/pain-points.md": "4b4d170e"
+      },
+      "sectionReprojToken": "g3",
+      "state": "synced"
+    },
+    "target-state": {
+      "sources": [
+        "to-be/overview.md",
+        "to-be/process.bpmn",
+        "to-be/bpmn-details.md",
+        "to-be/transformation-decisions.md",
+        "to-be/participants-and-lanes.md",
+        "to-be/events-and-triggers.md",
+        "to-be/activities.md",
+        "to-be/gateways-and-routes.md",
+        "to-be/message-and-timer-flows.md",
+        "to-be/data-objects.md",
+        "to-be/transaction-state-model.md",
+        "to-be/exception-handling.md",
+        "to-be/allocation-handoff.md",
+        "to-be/benefits.md"
+      ],
+      "sourceHash": "93779d88",
+      "sourceHashes": {
+        "to-be/overview.md": "62789a5c",
+        "to-be/process.bpmn": "fac658aa",
+        "to-be/bpmn-details.md": "ef0dc2c5",
+        "to-be/transformation-decisions.md": "9eda9a25",
+        "to-be/participants-and-lanes.md": "cdeccc34",
+        "to-be/events-and-triggers.md": "f0ed23c6",
+        "to-be/activities.md": "e9109eea",
+        "to-be/gateways-and-routes.md": "f74cb79a",
+        "to-be/message-and-timer-flows.md": "46b2f04b",
+        "to-be/data-objects.md": "b6cfa632",
+        "to-be/transaction-state-model.md": "5571f33f",
+        "to-be/exception-handling.md": "612cedb6",
+        "to-be/allocation-handoff.md": "cf6657ff",
+        "to-be/benefits.md": "c617945b"
+      },
+      "sectionReprojToken": "g12",
+      "state": "synced"
+    },
+    "business-rules": {
+      "sources": [
+        "as-is/business-rules.md",
+        "to-be/business-rules.md",
+        "to-be/allocation-handoff.md"
+      ],
+      "sourceHash": "0ac9ca3b",
+      "sourceHashes": {
+        "as-is/business-rules.md": "22a921dd",
+        "to-be/business-rules.md": "16908200",
+        "to-be/allocation-handoff.md": "cf6657ff"
+      },
+      "sectionReprojToken": "g4",
+      "state": "synced"
+    },
+    "data-model": {
+      "sources": [
+        "entities/artifacts/",
+        "as-is/data-inputs-outputs.md",
+        "to-be/data-objects.md"
+      ],
+      "sourceHash": "5a2c1194",
+      "sourceHashes": {
+        "entities/artifacts/": "f8b6f79f",
+        "as-is/data-inputs-outputs.md": "3738fcaa",
+        "to-be/data-objects.md": "b6cfa632"
+      },
+      "sectionReprojToken": "g3",
+      "state": "synced"
+    },
+    "people": {
+      "sources": [
+        "entities/people/"
+      ],
+      "sourceHash": "157b1a94",
+      "sourceHashes": {
+        "entities/people/": "157b1a94"
+      },
+      "sectionReprojToken": "g5",
+      "state": "synced"
+    },
+    "raci": {
+      "sources": [
+        "entities/people/raci.md"
+      ],
+      "sourceHash": "157b1a94",
+      "sourceHashes": {
+        "entities/people/raci.md": "157b1a94"
+      },
+      "sectionReprojToken": "g4",
+      "state": "synced"
+    },
+    "exceptions": {
+      "sources": [
+        "as-is/exception-handling.md",
+        "to-be/exception-handling.md"
+      ],
+      "sourceHash": "9c517205",
+      "sourceHashes": {
+        "as-is/exception-handling.md": "da011392",
+        "to-be/exception-handling.md": "612cedb6"
+      },
+      "sectionReprojToken": "g2",
+      "state": "synced"
+    },
+    "compliance": {
+      "sources": [
+        "as-is/compliance.md",
+        "to-be/business-rules.md"
+      ],
+      "sourceHash": "b458ac57",
+      "sourceHashes": {
+        "as-is/compliance.md": "84554c85",
+        "to-be/business-rules.md": "1fd9a984"
+      },
+      "sectionReprojToken": "g0",
+      "state": "behind"
+    },
+    "kpis": {
+      "sources": [
+        "to-be/benefits.md",
+        "to-be/kpis-and-monitoring.md"
+      ],
+      "sourceHash": "5c31d808",
+      "sourceHashes": {
+        "to-be/benefits.md": "c617945b",
+        "to-be/kpis-and-monitoring.md": "79f5764b"
+      },
+      "sectionReprojToken": "g2",
+      "state": "synced"
+    },
+    "assumptions-risks": {
+      "sources": [
+        "queries/",
+        "as-is/scope.md",
+        "to-be/allocation-handoff.md"
+      ],
+      "sourceHash": "9ba38539",
+      "sourceHashes": {
+        "queries/": "28977b9d",
+        "as-is/scope.md": "ef2e06d1",
+        "to-be/allocation-handoff.md": "cf6657ff"
+      },
+      "sectionReprojToken": "g2",
+      "state": "synced"
+    },
+    "glossary": {
+      "sources": [
+        "entities/"
+      ],
+      "sourceHash": "80297db0",
+      "sourceHashes": {
+        "entities/": "80297db0"
+      },
+      "sectionReprojToken": "g0",
+      "state": "behind"
+    },
+    "next-steps": {
+      "sources": [
+        "queries/open-questions.md"
+      ],
+      "sourceHash": "df0aeb05",
+      "sourceHashes": {
+        "queries/open-questions.md": "df0aeb05"
+      },
+      "sectionReprojToken": "g0",
+      "state": "behind"
+    },
+    "appendix-a": {
+      "sources": [
+        "derived"
+      ],
+      "sourceHash": "\u0000absent\u0000",
+      "sourceHashes": {
+        "derived": "\u0000absent\u0000"
+      },
+      "sectionReprojToken": "g0",
+      "state": "synced"
+    }
+  },
+  "metadata": {
+    "client": "McDonald’s South Africa",
+    "author": "FIRtech Business Analysis",
+    "date": "23 November 2026",
+    "version": "1.0"
+  },
+  "lastDownload": {
+    "at": "2026-12-02T10:47:09.598Z",
+    "draftHash": "347a3035"
+  }
+}

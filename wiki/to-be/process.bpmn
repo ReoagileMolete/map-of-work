@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_municipal_invoice_collection" targetNamespace="https://uipath.com/business-analysis/municipal-invoice-collection">
+  <bpmn:collaboration id="Collaboration_municipal_invoice_collection">
+    <bpmn:participant id="Participant_collection" name="Municipal invoice collection" processRef="Process_collection" />
+    <bpmn:participant id="Participant_ap_bot" name="AP mailbox monitoring bot" processRef="Process_ap_bot" />
+    <bpmn:participant id="Participant_finance" name="Finance" />
+    <bpmn:participant id="Participant_sap_handoff" name="Separate SAP allocation handoff" />
+    <bpmn:participant id="Participant_support" name="Automation Support" />
+    <bpmn:messageFlow id="Message_invoice_to_ap" name="Saved invoice email" sourceRef="Task_send_invoice_ap" targetRef="Start_ap_mailbox" />
+    <bpmn:messageFlow id="Message_finance_summary" name="Collected and outstanding summary" sourceRef="Task_send_finance_summary" targetRef="Participant_finance" />
+    <bpmn:messageFlow id="Message_sap_handoff" name="Separate SAP handoff" sourceRef="Task_save_invoice" targetRef="Participant_sap_handoff" />
+    <bpmn:messageFlow id="Message_support_alert" name="Technical failure notification" sourceRef="Task_notify_support" targetRef="Participant_support" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_collection" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_collection">
+      <bpmn:lane id="Lane_orchestration" name="Orchestration">
+        <bpmn:flowNodeRef>Start_run</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_initialize</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_read_workbook</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_select_account</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_accounts_remain</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_create_transaction</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_next_account</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_send_finance_summary</bpmn:flowNodeRef><bpmn:flowNodeRef>End_run_complete</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_portals_credentials" name="Portals and credentials">
+        <bpmn:flowNodeRef>Task_access_portal</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_portal_available</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_retry_portal</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_portal_available_after_retry</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_search_download</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_validate_invoice</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_record_unavailable</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_tracking_storage_email" name="Tracking, storage, email, and reporting">
+        <bpmn:flowNodeRef>Task_check_register</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_already_collected</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_record_existing</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_duplicate</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_record_duplicate</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_save_invoice</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_send_invoice_ap</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_record_delivery</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_delivery_sent</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_retry_delivery</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_notify_support</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_run" name="Collection run starts" />
+    <bpmn:serviceTask id="Task_initialize" name="Initialize run and record source" />
+    <bpmn:serviceTask id="Task_read_workbook" name="Read account workbook" />
+    <bpmn:serviceTask id="Task_select_account" name="Select next account" />
+    <bpmn:exclusiveGateway id="Gateway_accounts_remain" name="Accounts remain?" />
+    <bpmn:serviceTask id="Task_create_transaction" name="Create or reuse account-period transaction" />
+    <bpmn:serviceTask id="Task_check_register" name="Check register before retrieval" />
+    <bpmn:exclusiveGateway id="Gateway_already_collected" name="Invoice already collected?" />
+    <bpmn:serviceTask id="Task_record_existing" name="Record existing file and continue" />
+    <bpmn:serviceTask id="Task_access_portal" name="Access portal; pause for OTP if required" />
+    <bpmn:exclusiveGateway id="Gateway_portal_available" name="Portal available?" />
+    <bpmn:serviceTask id="Task_retry_portal" name="Retry unavailable portal once" />
+    <bpmn:exclusiveGateway id="Gateway_portal_available_after_retry" name="Available after retry?" />
+    <bpmn:serviceTask id="Task_search_download" name="Search, generate, and download invoice" />
+    <bpmn:serviceTask id="Task_validate_invoice" name="Validate downloaded invoice" />
+    <bpmn:exclusiveGateway id="Gateway_duplicate" name="Invoice is duplicate?" />
+    <bpmn:serviceTask id="Task_record_duplicate" name="Record duplicate and link existing file" />
+    <bpmn:serviceTask id="Task_save_invoice" name="Save and link invoice; collection complete" />
+    <bpmn:sendTask id="Task_send_invoice_ap" name="Email saved invoice to AP address" />
+    <bpmn:serviceTask id="Task_record_delivery" name="Record AP delivery attempt" />
+    <bpmn:exclusiveGateway id="Gateway_delivery_sent" name="AP email delivery sent?" />
+    <bpmn:serviceTask id="Task_retry_delivery" name="Retry AP email from saved invoice" />
+    <bpmn:serviceTask id="Task_record_unavailable" name="Record unavailable result and continue" />
+    <bpmn:sendTask id="Task_notify_support" name="Notify Automation Support of technical failure" />
+    <bpmn:serviceTask id="Task_next_account" name="Continue with next account" />
+    <bpmn:sendTask id="Task_send_finance_summary" name="Send Finance collected and outstanding summary" />
+    <bpmn:endEvent id="End_run_complete" name="Collection run complete" />
+    <bpmn:sequenceFlow id="F_start_initialize" sourceRef="Start_run" targetRef="Task_initialize" />
+    <bpmn:sequenceFlow id="F_initialize_read" sourceRef="Task_initialize" targetRef="Task_read_workbook" />
+    <bpmn:sequenceFlow id="F_read_select" sourceRef="Task_read_workbook" targetRef="Task_select_account" />
+    <bpmn:sequenceFlow id="F_select_accounts" sourceRef="Task_select_account" targetRef="Gateway_accounts_remain" />
+    <bpmn:sequenceFlow id="F_accounts_yes" sourceRef="Gateway_accounts_remain" targetRef="Task_create_transaction"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">yes</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_accounts_no" sourceRef="Gateway_accounts_remain" targetRef="Task_send_finance_summary"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">no</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_transaction_register" sourceRef="Task_create_transaction" targetRef="Task_check_register" />
+    <bpmn:sequenceFlow id="F_register_existing" sourceRef="Task_check_register" targetRef="Gateway_already_collected" />
+    <bpmn:sequenceFlow id="F_collected_yes" sourceRef="Gateway_already_collected" targetRef="Task_record_existing"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">yes</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_collected_no" sourceRef="Gateway_already_collected" targetRef="Task_access_portal"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">no</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_existing_next" sourceRef="Task_record_existing" targetRef="Task_next_account" />
+    <bpmn:sequenceFlow id="F_access_available" sourceRef="Task_access_portal" targetRef="Gateway_portal_available" />
+    <bpmn:sequenceFlow id="F_portal_yes" sourceRef="Gateway_portal_available" targetRef="Task_search_download"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">yes</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_portal_no" sourceRef="Gateway_portal_available" targetRef="Task_retry_portal"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">no</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_retry_available" sourceRef="Task_retry_portal" targetRef="Gateway_portal_available_after_retry" />
+    <bpmn:sequenceFlow id="F_retry_yes" sourceRef="Gateway_portal_available_after_retry" targetRef="Task_search_download"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">yes</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_retry_no" sourceRef="Gateway_portal_available_after_retry" targetRef="Task_record_unavailable"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">no</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_search_validate" sourceRef="Task_search_download" targetRef="Task_validate_invoice" />
+    <bpmn:sequenceFlow id="F_validate_duplicate" sourceRef="Task_validate_invoice" targetRef="Gateway_duplicate" />
+    <bpmn:sequenceFlow id="F_duplicate_yes" sourceRef="Gateway_duplicate" targetRef="Task_record_duplicate"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">yes</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_duplicate_no" sourceRef="Gateway_duplicate" targetRef="Task_save_invoice"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">no</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_duplicate_next" sourceRef="Task_record_duplicate" targetRef="Task_next_account" />
+    <bpmn:sequenceFlow id="F_save_send" sourceRef="Task_save_invoice" targetRef="Task_send_invoice_ap" />
+    <bpmn:sequenceFlow id="F_send_record_delivery" sourceRef="Task_send_invoice_ap" targetRef="Task_record_delivery" />
+    <bpmn:sequenceFlow id="F_delivery_decide" sourceRef="Task_record_delivery" targetRef="Gateway_delivery_sent" />
+    <bpmn:sequenceFlow id="F_delivery_yes" sourceRef="Gateway_delivery_sent" targetRef="Task_next_account"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">sent</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_delivery_no" sourceRef="Gateway_delivery_sent" targetRef="Task_retry_delivery"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">notSent</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_retry_send" sourceRef="Task_retry_delivery" targetRef="Task_send_invoice_ap" />
+    <bpmn:sequenceFlow id="F_unavailable_notify" sourceRef="Task_record_unavailable" targetRef="Task_notify_support" />
+    <bpmn:sequenceFlow id="F_notify_next" sourceRef="Task_notify_support" targetRef="Task_next_account" />
+    <bpmn:sequenceFlow id="F_next_select" sourceRef="Task_next_account" targetRef="Task_select_account" />
+    <bpmn:sequenceFlow id="F_summary_end" sourceRef="Task_send_finance_summary" targetRef="End_run_complete" />
+  </bpmn:process>
+  <bpmn:process id="Process_ap_bot" isExecutable="false">
+    <bpmn:startEvent id="Start_ap_mailbox" name="Invoice available in AP mailbox"><bpmn:messageEventDefinition id="MessageDef_ap_invoice" /></bpmn:startEvent>
+    <bpmn:serviceTask id="Task_ap_pickup" name="Monitor mailbox and pick up invoice for processing" />
+    <bpmn:endEvent id="End_ap_picked_up" name="Invoice picked up for processing" />
+    <bpmn:sequenceFlow id="F_ap_start_pickup" sourceRef="Start_ap_mailbox" targetRef="Task_ap_pickup" />
+    <bpmn:sequenceFlow id="F_ap_pickup_end" sourceRef="Task_ap_pickup" targetRef="End_ap_picked_up" />
+  </bpmn:process>
+</bpmn:definitions>
