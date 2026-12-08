@@ -1,0 +1,14 @@
+schemaVersion: 2
+id: CR-1
+title: Future-State Overview
+objective: The future collection workflow processes each statement request by municipality, account number, and billing period. It retrieves the municipality URL from the portal register, uses a UiPath credential asset, downloads and validates the correct PDF, checks for an existing record, and updates processing and delivery status with a link to the saved PDF. [Open the future process map](process.bpmn); `process.bpmn` is the source of truth for the model. (converting from wiki/to-be)
+kind: process-change
+owner: human:09ebc473-d6da-472d-89a0-809dcdf7f191
+bump: patch
+base:
+  version: null
+  revision: 45c13c13b25ff80798ae4ba9366d76d847f03b82
+state: draft
+version: 1
+documents: []
+selectedDocuments: {}
