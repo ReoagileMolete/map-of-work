@@ -16,7 +16,7 @@
         "to-be/benefits.md": "c617945b"
       },
       "sectionReprojToken": "g4",
-      "state": "synced"
+      "state": "behind"
     },
     "scope": {
       "sources": [
@@ -33,7 +33,7 @@
         "to-be/design-decisions.md": "735fe495"
       },
       "sectionReprojToken": "g3",
-      "state": "synced"
+      "state": "behind"
     },
     "current-state": {
       "sources": [
@@ -52,7 +52,7 @@
         "as-is/pain-points.md": "4b4d170e"
       },
       "sectionReprojToken": "g3",
-      "state": "synced"
+      "state": "behind"
     },
     "target-state": {
       "sources": [
@@ -89,7 +89,7 @@
         "to-be/benefits.md": "c617945b"
       },
       "sectionReprojToken": "g12",
-      "state": "synced"
+      "state": "behind"
     },
     "business-rules": {
       "sources": [
@@ -104,7 +104,7 @@
         "to-be/allocation-handoff.md": "cf6657ff"
       },
       "sectionReprojToken": "g4",
-      "state": "synced"
+      "state": "behind"
     },
     "data-model": {
       "sources": [
@@ -119,7 +119,7 @@
         "to-be/data-objects.md": "b6cfa632"
       },
       "sectionReprojToken": "g3",
-      "state": "synced"
+      "state": "behind"
     },
     "people": {
       "sources": [
@@ -154,7 +154,7 @@
         "to-be/exception-handling.md": "612cedb6"
       },
       "sectionReprojToken": "g2",
-      "state": "synced"
+      "state": "behind"
     },
     "compliance": {
       "sources": [
@@ -180,7 +180,7 @@
         "to-be/kpis-and-monitoring.md": "79f5764b"
       },
       "sectionReprojToken": "g2",
-      "state": "synced"
+      "state": "behind"
     },
     "assumptions-risks": {
       "sources": [
@@ -195,7 +195,7 @@
         "to-be/allocation-handoff.md": "cf6657ff"
       },
       "sectionReprojToken": "g2",
-      "state": "synced"
+      "state": "behind"
     },
     "glossary": {
       "sources": [
