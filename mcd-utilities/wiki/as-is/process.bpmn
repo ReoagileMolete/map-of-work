@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_municipal_invoice_download" targetNamespace="https://uipath.com/business-analysis/municipal-invoice-download">
+  <bpmn:collaboration id="Collaboration_municipal_invoice_download">
+    <bpmn:participant id="Participant_municipal_invoice_download" name="Municipal Invoice Download — Five Current Production Portals" processRef="Process_municipal_invoice_download" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_municipal_invoice_download" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_current_process">
+      <bpmn:lane id="Lane_automation" name="Automation runtime">
+        <bpmn:flowNodeRef>Start_nightly_schedule</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_validate_database</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_database_valid</bpmn:flowNodeRef><bpmn:flowNodeRef>End_database_failure</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_load_work_checkpoint</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_select_next_work</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_work_remaining</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_compare_invoice_date</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_new_invoice</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_record_no_new_invoice</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_generate_daily_report</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_email_daily_report</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_report_email_sent</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_update_checkpoint</bpmn:flowNodeRef><bpmn:flowNodeRef>End_report_delivered</bpmn:flowNodeRef><bpmn:flowNodeRef>End_report_email_failure</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_municipal_portals" name="Municipal portals">
+        <bpmn:flowNodeRef>Task_login_search_account</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_login_successful</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_retry_portal_login</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_retry_login_successful</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_account_found</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_select_new_invoice</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_download_invoice</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_download_successful</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_retry_invoice_retrieval</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_retry_retrieval_successful</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_record_portal_failure</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_record_not_downloaded</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_data_reporting" name="Database and reporting">
+        <bpmn:flowNodeRef>Task_log_successful_invoice</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_nightly_schedule" name="Nightly schedule — 22:00 Africa/Johannesburg"><bpmn:outgoing>Flow_schedule_validate</bpmn:outgoing><bpmn:timerEventDefinition><bpmn:timeCycle xsi:type="bpmn:tFormalExpression">R/PT24H</bpmn:timeCycle></bpmn:timerEventDefinition></bpmn:startEvent>
+    <bpmn:serviceTask id="Task_validate_database" name="Validate database connection"><bpmn:incoming>Flow_schedule_validate</bpmn:incoming><bpmn:outgoing>Flow_validate_database</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_database_valid" name="Database connection valid?"><bpmn:incoming>Flow_validate_database</bpmn:incoming><bpmn:outgoing>Flow_database_valid</bpmn:outgoing><bpmn:outgoing>Flow_database_invalid</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_database_failure" name="Run ends — database unavailable"><bpmn:incoming>Flow_database_invalid</bpmn:incoming></bpmn:endEvent>
+    <bpmn:serviceTask id="Task_load_work_checkpoint" name="Load five current portal work and last checkpoint"><bpmn:incoming>Flow_database_valid</bpmn:incoming><bpmn:outgoing>Flow_load_select</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_select_next_work" name="Select next portal and account"><bpmn:incoming>Flow_load_select</bpmn:incoming><bpmn:incoming>Flow_portal_failure_next</bpmn:incoming><bpmn:incoming>Flow_not_downloaded_next</bpmn:incoming><bpmn:incoming>Flow_no_new_next</bpmn:incoming><bpmn:incoming>Flow_download_next</bpmn:incoming><bpmn:outgoing>Flow_select_work_gateway</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_work_remaining" name="Portal or account work remaining?"><bpmn:incoming>Flow_select_work_gateway</bpmn:incoming><bpmn:outgoing>Flow_work_remaining_yes</bpmn:outgoing><bpmn:outgoing>Flow_work_remaining_no</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_login_search_account" name="Log in and search account"><bpmn:incoming>Flow_work_remaining_yes</bpmn:incoming><bpmn:outgoing>Flow_login_result</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_login_successful" name="Portal login and search successful?"><bpmn:incoming>Flow_login_result</bpmn:incoming><bpmn:outgoing>Flow_login_success</bpmn:outgoing><bpmn:outgoing>Flow_login_failure_retry</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_retry_portal_login" name="Retry portal login and search once"><bpmn:incoming>Flow_login_failure_retry</bpmn:incoming><bpmn:outgoing>Flow_retry_login_result</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_retry_login_successful" name="Retry login and search successful?"><bpmn:incoming>Flow_retry_login_result</bpmn:incoming><bpmn:outgoing>Flow_retry_login_success</bpmn:outgoing><bpmn:outgoing>Flow_retry_login_failure</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gateway_account_found" name="Account found?"><bpmn:incoming>Flow_login_success</bpmn:incoming><bpmn:incoming>Flow_retry_login_success</bpmn:incoming><bpmn:outgoing>Flow_account_found</bpmn:outgoing><bpmn:outgoing>Flow_account_missing</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_record_portal_failure" name="Record portal failure and reason"><bpmn:incoming>Flow_retry_login_failure</bpmn:incoming><bpmn:incoming>Flow_retry_retrieval_failure</bpmn:incoming><bpmn:outgoing>Flow_portal_failure_next</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_record_not_downloaded" name="Record account not found"><bpmn:incoming>Flow_account_missing</bpmn:incoming><bpmn:outgoing>Flow_not_downloaded_next</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_compare_invoice_date" name="Compare invoice date with checkpoint"><bpmn:incoming>Flow_account_found</bpmn:incoming><bpmn:outgoing>Flow_compare_invoice_date</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_new_invoice" name="Invoice uploaded after checkpoint?"><bpmn:incoming>Flow_compare_invoice_date</bpmn:incoming><bpmn:outgoing>Flow_new_invoice_yes</bpmn:outgoing><bpmn:outgoing>Flow_new_invoice_no</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_record_no_new_invoice" name="Record no new invoice"><bpmn:incoming>Flow_new_invoice_no</bpmn:incoming><bpmn:outgoing>Flow_no_new_next</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_select_new_invoice" name="Select newly uploaded invoice"><bpmn:incoming>Flow_new_invoice_yes</bpmn:incoming><bpmn:outgoing>Flow_select_download</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_download_invoice" name="Retrieve invoice PDF"><bpmn:incoming>Flow_select_download</bpmn:incoming><bpmn:outgoing>Flow_download_check</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_download_successful" name="Invoice retrieval successful?"><bpmn:incoming>Flow_download_check</bpmn:incoming><bpmn:outgoing>Flow_download_success</bpmn:outgoing><bpmn:outgoing>Flow_download_failure_retry</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_retry_invoice_retrieval" name="Retry portal invoice retrieval once"><bpmn:incoming>Flow_download_failure_retry</bpmn:incoming><bpmn:outgoing>Flow_retry_retrieval_result</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_retry_retrieval_successful" name="Retry retrieval successful?"><bpmn:incoming>Flow_retry_retrieval_result</bpmn:incoming><bpmn:outgoing>Flow_retry_retrieval_success</bpmn:outgoing><bpmn:outgoing>Flow_retry_retrieval_failure</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_log_successful_invoice" name="Log successful invoice download"><bpmn:incoming>Flow_download_success</bpmn:incoming><bpmn:incoming>Flow_retry_retrieval_success</bpmn:incoming><bpmn:outgoing>Flow_download_next</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_generate_daily_report" name="Generate daily invoice report"><bpmn:incoming>Flow_work_remaining_no</bpmn:incoming><bpmn:outgoing>Flow_report_email</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_email_daily_report" name="Email daily invoice report"><bpmn:incoming>Flow_report_email</bpmn:incoming><bpmn:outgoing>Flow_report_email_check</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_report_email_sent" name="Daily report email sent?"><bpmn:incoming>Flow_report_email_check</bpmn:incoming><bpmn:outgoing>Flow_report_email_success</bpmn:outgoing><bpmn:outgoing>Flow_report_email_failure</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_update_checkpoint" name="Update last successful checkpoint"><bpmn:incoming>Flow_report_email_success</bpmn:incoming><bpmn:outgoing>Flow_checkpoint_complete</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="End_report_delivered" name="Run ends — report delivered"><bpmn:incoming>Flow_checkpoint_complete</bpmn:incoming></bpmn:endEvent>
+    <bpmn:endEvent id="End_report_email_failure" name="Run ends — report email failed"><bpmn:incoming>Flow_report_email_failure</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_schedule_validate" sourceRef="Start_nightly_schedule" targetRef="Task_validate_database" />
+    <bpmn:sequenceFlow id="Flow_validate_database" sourceRef="Task_validate_database" targetRef="Gateway_database_valid" />
+    <bpmn:sequenceFlow id="Flow_database_valid" sourceRef="Gateway_database_valid" targetRef="Task_load_work_checkpoint"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">valid</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_database_invalid" sourceRef="Gateway_database_valid" targetRef="End_database_failure"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">invalid</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_load_select" sourceRef="Task_load_work_checkpoint" targetRef="Task_select_next_work" />
+    <bpmn:sequenceFlow id="Flow_select_work_gateway" sourceRef="Task_select_next_work" targetRef="Gateway_work_remaining" />
+    <bpmn:sequenceFlow id="Flow_work_remaining_yes" sourceRef="Gateway_work_remaining" targetRef="Task_login_search_account"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">yes</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_work_remaining_no" sourceRef="Gateway_work_remaining" targetRef="Task_generate_daily_report"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">no</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_login_result" sourceRef="Task_login_search_account" targetRef="Gateway_login_successful" />
+    <bpmn:sequenceFlow id="Flow_login_success" sourceRef="Gateway_login_successful" targetRef="Gateway_account_found"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">successful</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_login_failure_retry" sourceRef="Gateway_login_successful" targetRef="Task_retry_portal_login"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">failed</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_retry_login_result" sourceRef="Task_retry_portal_login" targetRef="Gateway_retry_login_successful" />
+    <bpmn:sequenceFlow id="Flow_retry_login_success" sourceRef="Gateway_retry_login_successful" targetRef="Gateway_account_found"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">successful</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_retry_login_failure" sourceRef="Gateway_retry_login_successful" targetRef="Task_record_portal_failure"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">failed</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_account_found" sourceRef="Gateway_account_found" targetRef="Task_compare_invoice_date"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">found</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_account_missing" sourceRef="Gateway_account_found" targetRef="Task_record_not_downloaded"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">notFound</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_portal_failure_next" sourceRef="Task_record_portal_failure" targetRef="Task_select_next_work" />
+    <bpmn:sequenceFlow id="Flow_not_downloaded_next" sourceRef="Task_record_not_downloaded" targetRef="Task_select_next_work" />
+    <bpmn:sequenceFlow id="Flow_compare_invoice_date" sourceRef="Task_compare_invoice_date" targetRef="Gateway_new_invoice" />
+    <bpmn:sequenceFlow id="Flow_new_invoice_yes" sourceRef="Gateway_new_invoice" targetRef="Task_select_new_invoice"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">afterCheckpoint</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_new_invoice_no" sourceRef="Gateway_new_invoice" targetRef="Task_record_no_new_invoice"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">notAfterCheckpoint</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_no_new_next" sourceRef="Task_record_no_new_invoice" targetRef="Task_select_next_work" />
+    <bpmn:sequenceFlow id="Flow_select_download" sourceRef="Task_select_new_invoice" targetRef="Task_download_invoice" />
+    <bpmn:sequenceFlow id="Flow_download_check" sourceRef="Task_download_invoice" targetRef="Gateway_download_successful" />
+    <bpmn:sequenceFlow id="Flow_download_success" sourceRef="Gateway_download_successful" targetRef="Task_log_successful_invoice"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">successful</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_download_failure_retry" sourceRef="Gateway_download_successful" targetRef="Task_retry_invoice_retrieval"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">failed</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_retry_retrieval_result" sourceRef="Task_retry_invoice_retrieval" targetRef="Gateway_retry_retrieval_successful" />
+    <bpmn:sequenceFlow id="Flow_retry_retrieval_success" sourceRef="Gateway_retry_retrieval_successful" targetRef="Task_log_successful_invoice"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">successful</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_retry_retrieval_failure" sourceRef="Gateway_retry_retrieval_successful" targetRef="Task_record_portal_failure"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">failed</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_download_next" sourceRef="Task_log_successful_invoice" targetRef="Task_select_next_work" />
+    <bpmn:sequenceFlow id="Flow_report_email" sourceRef="Task_generate_daily_report" targetRef="Task_email_daily_report" />
+    <bpmn:sequenceFlow id="Flow_report_email_check" sourceRef="Task_email_daily_report" targetRef="Gateway_report_email_sent" />
+    <bpmn:sequenceFlow id="Flow_report_email_success" sourceRef="Gateway_report_email_sent" targetRef="Task_update_checkpoint"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">sent</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_report_email_failure" sourceRef="Gateway_report_email_sent" targetRef="End_report_email_failure"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">failed</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_checkpoint_complete" sourceRef="Task_update_checkpoint" targetRef="End_report_delivered" />
+  </bpmn:process>
+</bpmn:definitions>
