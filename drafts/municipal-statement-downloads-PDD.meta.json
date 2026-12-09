@@ -18,7 +18,7 @@
         "queries/open-questions.md": "ca1862ef"
       },
       "sectionReprojToken": "g5",
-      "state": "synced"
+      "state": "behind"
     },
     "scope": {
       "sources": [
@@ -37,7 +37,7 @@
         "queries/open-questions.md": "ca1862ef"
       },
       "sectionReprojToken": "g4",
-      "state": "synced"
+      "state": "behind"
     },
     "current-state": {
       "sources": [
@@ -97,7 +97,7 @@
         "queries/open-questions.md": "ca1862ef"
       },
       "sectionReprojToken": "g13",
-      "state": "synced"
+      "state": "behind"
     },
     "business-rules": {
       "sources": [
@@ -135,7 +135,7 @@
         "queries/open-questions.md": "ca1862ef"
       },
       "sectionReprojToken": "g4",
-      "state": "synced"
+      "state": "behind"
     },
     "people": {
       "sources": [
@@ -189,7 +189,7 @@
         "queries/open-questions.md": "ca1862ef"
       },
       "sectionReprojToken": "g1",
-      "state": "synced"
+      "state": "behind"
     },
     "kpis": {
       "sources": [
@@ -208,7 +208,7 @@
         "queries/open-questions.md": "ca1862ef"
       },
       "sectionReprojToken": "g3",
-      "state": "synced"
+      "state": "behind"
     },
     "assumptions-risks": {
       "sources": [
@@ -219,17 +219,17 @@
         "as-is/data-inputs-outputs.md",
         "to-be/allocation-handoff.md"
       ],
-      "sourceHash": "7de65c4d",
+      "sourceHash": "a16efd33",
       "sourceHashes": {
-        "queries/": "8825ea1b",
+        "queries/": "ac7d8d23",
         "as-is/scope.md": "c43a38b2",
         "as-is/scheduling-and-triggers.md": "473bac98",
-        "as-is/exception-handling.md": "f2f3ef53",
+        "as-is/exception-handling.md": "c3a56332",
         "as-is/data-inputs-outputs.md": "0f5d9994",
         "to-be/allocation-handoff.md": "cf6657ff"
       },
-      "sectionReprojToken": "g3",
-      "state": "behind"
+      "sectionReprojToken": "g4",
+      "state": "synced"
     },
     "glossary": {
       "sources": [
@@ -246,11 +246,11 @@
       "sources": [
         "queries/open-questions.md"
       ],
-      "sourceHash": "8825ea1b",
+      "sourceHash": "c6e6fcd4",
       "sourceHashes": {
-        "queries/open-questions.md": "8825ea1b"
+        "queries/open-questions.md": "c6e6fcd4"
       },
-      "sectionReprojToken": "g1",
+      "sectionReprojToken": "g2",
       "state": "behind"
     },
     "appendix-a": {

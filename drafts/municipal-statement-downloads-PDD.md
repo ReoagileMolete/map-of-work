@@ -559,7 +559,7 @@ The user-confirmed ownership assignments cover process accountability, operation
 | UiPath credential asset | Supplies a credential reference for portal access; credential values are not stored in the process register. |
 | Finance | Receives the separate collected/outstanding summary and follows up on outstanding invoices; Rita Sewraj owns reporting. |
 | SAP allocation process | Separate downstream process that uses vendor-master CC/GL allocation and may create the Rentals Action Center task; Amanda Ramosepele owns the handoff. |
-| Reporting service | Supports Finance summary preparation and delivery; technical implementation and recipients remain open. |
+| Reporting service | Sends the post-run Finance summary to Rita Sewraj and FIRtech Support Desk. The production mail configuration and delivery evidence are implementation inputs. |
 
 [Refine section](delegate:refine-section?section=people)
 
@@ -737,10 +737,10 @@ Production baselines and target thresholds have not been supplied. The measures 
 
 [Refine section](delegate:refine-section?section=kpis)
 
-<!-- pdd:section id=assumptions-risks sources=queries/,as-is/scope.md,as-is/scheduling-and-triggers.md,as-is/exception-handling.md,as-is/data-inputs-outputs.md,to-be/allocation-handoff.md reproj=g3 -->
+<!-- pdd:section id=assumptions-risks sources=queries/,as-is/scope.md,as-is/scheduling-and-triggers.md,as-is/exception-handling.md,as-is/data-inputs-outputs.md,to-be/allocation-handoff.md reproj=g4 -->
 # 11. Assumptions, Constraints, Dependencies and Risks
 
-The process scope and core retry/checkpoint rules are confirmed, while technical contracts, ownership, security, and performance targets remain open. The following items must be resolved or accepted before implementation and production readiness.
+The portal scope, run schedule, retry policy, Finance recipients and go-live collection boundary are recorded. The outstanding business decision concerns ownership and disposition of possible-duplicate reviews (§8.3). The remaining configuration, access and UAT needs are implementation and release actions, not requests to reconfirm the process.
 
 ## 11.1 Assumptions
 
@@ -822,14 +822,14 @@ The terms below distinguish portal retrieval from downstream invoice processing 
 
 [Refine section](delegate:refine-section?section=glossary)
 
-<!-- pdd:section id=next-steps sources=queries/open-questions.md reproj=g1 -->
+<!-- pdd:section id=next-steps sources=queries/open-questions.md reproj=g2 -->
 # 13. Next Steps
 
-The five production portals remain live. New portals are additions; keep them separate from current production coverage until group UAT is complete. Use the municipality master files for portal and account configuration; the process document does not require those details.
+The supplied answers on live portal scope, schedule, retry, Finance recipients and go-live collection are recorded; they do not need to be answered again. The five production portals remain live. Keep the additions separate until group UAT is complete, and use the municipality master files for portal and account configuration.
 
 | Area | Remaining decision or action |
 |---|---|
-| Possible duplicate review | Name the reviewer and agree the disposition, including whether to hold AP delivery or checkpoint advancement pending review. The rule to flag every invoice for the same account and month is already answered. |
+| Possible duplicate review | Name the reviewer and decide whether AP delivery and checkpoint advancement continue or wait while review is pending. Include the case where an earlier invoice was already sent to AP before another arrived. The rule to flag every invoice for the same account and month is already answered. |
 | Production setup | Confirm the SQL schema and fallback log, restricted SharePoint location and access, and AP mailbox permissions and delivery evidence. |
 | UAT | Rita Sewraj and Fundile Mgijima jointly approve group UAT for the additions. Include a same-account, same-month pair with different amounts and verify both are flagged. Retain the evidence and sign-off before enabling the additions. |
 
