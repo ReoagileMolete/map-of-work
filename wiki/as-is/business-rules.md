@@ -25,3 +25,4 @@ sources:
 | BR-008 | Refer to each retrieved municipal invoice as an invoice in process requirements, reports, and operating records. |
 | BR-009 | In the adjacent SAP invoice-capture process, cost-centre and GL account allocation is looked up in the SAP vendor master; if no match is found, a business exception is raised. |
 | BR-010 | The nightly portal process checks for new invoices independently; AP email is sent in the adjacent process only after a person manually inputs the cost-centre and GL allocation. |
+| BR-011 | If two invoices are found for the same account number in the same month, flag both as possible duplicates for review regardless of amount; do not assume an account has only one invoice per month. Evidence: user-stated, 2026-12-09. |
