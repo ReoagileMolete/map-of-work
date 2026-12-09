@@ -1,8 +1,8 @@
 ---
 friendly_name: Portal inventory
 generated:
-  by: business-analysis/1.7.0
-  at: 2026-11-20T12:41:42Z
+  by: business-analysis/1.13.81
+  at: 2026-12-09T13:00:29Z
 verified:
   - by: human:reoagile@firtech.co.za
     at: 2026-11-20T12:56:03Z
@@ -11,6 +11,8 @@ verified:
 # Municipal Portal Inventory
 
 ## Scope and evidence
+
+Reoagile Molete reconfirmed the five live portals on 9 December 2026: [Cape Town, Ekurhuleni and Johannesburg](../raw/sources/a6af69c4-1215-450f-ba55-6eb619e59e0f.png), [Tshwane](../raw/sources/08362346-3d11-4fcd-bf00-d564df77bd86.png), and [eThekwini](../raw/sources/7bb7ed40-0372-44e7-be45-57bbabaf3ed5.png). The screenshots identify municipalities, not the production workbook, storage, register, or AP handoff.
 
 The user supplied the URLs and statement-access descriptions below for the 19-portal inventory. Five municipalities are current production scope: Johannesburg, Cape Town, eThekwini/Durban, Tshwane/Pretoria, and Ekurhuleni. The other 14 are the new automation scope for CR057 and are not part of the current five-portal process. The access descriptions are recorded as supplied; exact portal-specific screen paths and download behavior have not been independently validated.
 
