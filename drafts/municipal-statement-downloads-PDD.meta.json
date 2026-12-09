@@ -9,16 +9,16 @@
         "to-be/benefits.md",
         "queries/open-questions.md"
       ],
-      "sourceHash": "e12a028e",
+      "sourceHash": "a07db493",
       "sourceHashes": {
-        "as-is/overview.md": "5f47c8a2",
+        "as-is/overview.md": "1b9e0641",
         "as-is/pain-points.md": "4b4d170e",
         "to-be/overview.md": "62789a5c",
         "to-be/benefits.md": "c617945b",
-        "queries/open-questions.md": "ca1862ef"
+        "queries/open-questions.md": "25051cc8"
       },
-      "sectionReprojToken": "g5",
-      "state": "behind"
+      "sectionReprojToken": "g6",
+      "state": "synced"
     },
     "scope": {
       "sources": [
@@ -28,15 +28,15 @@
         "to-be/design-decisions.md",
         "queries/open-questions.md"
       ],
-      "sourceHash": "f5e3f918",
+      "sourceHash": "8fb717b0",
       "sourceHashes": {
-        "as-is/scope.md": "c43a38b2",
+        "as-is/scope.md": "68ae3a7a",
         "entities/applications/": "69c04c53",
         "to-be/overview.md": "62789a5c",
         "to-be/design-decisions.md": "735fe495",
         "queries/open-questions.md": "25051cc8"
       },
-      "sectionReprojToken": "g5",
+      "sectionReprojToken": "g6",
       "state": "synced"
     },
     "current-state": {
@@ -48,16 +48,16 @@
         "as-is/pain-points.md",
         "as-is/scheduling-and-triggers.md"
       ],
-      "sourceHash": "57c7f821",
+      "sourceHash": "b2f820f4",
       "sourceHashes": {
-        "as-is/overview.md": "5f47c8a2",
-        "as-is/process.bpmn": "0bc4cb3a",
+        "as-is/overview.md": "1b9e0641",
+        "as-is/process.bpmn": "a64ada00",
         "as-is/steps/": "e9656726",
         "as-is/metrics.md": "0a28f8cb",
         "as-is/pain-points.md": "4b4d170e",
         "as-is/scheduling-and-triggers.md": "473bac98"
       },
-      "sectionReprojToken": "g4",
+      "sectionReprojToken": "g5",
       "state": "synced"
     },
     "target-state": {
@@ -79,7 +79,7 @@
         "queries/open-questions.md",
         "as-is/business-rules.md"
       ],
-      "sourceHash": "e4f93917",
+      "sourceHash": "7e3557a0",
       "sourceHashes": {
         "to-be/overview.md": "62789a5c",
         "to-be/process.bpmn": "fac658aa",
@@ -96,9 +96,9 @@
         "to-be/allocation-handoff.md": "cf6657ff",
         "to-be/benefits.md": "c617945b",
         "queries/open-questions.md": "25051cc8",
-        "as-is/business-rules.md": "41db11be"
+        "as-is/business-rules.md": "e0f2af6c"
       },
-      "sectionReprojToken": "g14",
+      "sectionReprojToken": "g15",
       "state": "synced"
     },
     "business-rules": {
@@ -110,16 +110,16 @@
         "to-be/business-rules.md",
         "to-be/allocation-handoff.md"
       ],
-      "sourceHash": "51dd32f4",
+      "sourceHash": "7e65a403",
       "sourceHashes": {
-        "as-is/business-rules.md": "41db11be",
+        "as-is/business-rules.md": "e0f2af6c",
         "as-is/scheduling-and-triggers.md": "473bac98",
         "as-is/exception-handling.md": "edec32a1",
         "queries/open-questions.md": "25051cc8",
         "to-be/business-rules.md": "16908200",
         "to-be/allocation-handoff.md": "cf6657ff"
       },
-      "sectionReprojToken": "g6",
+      "sectionReprojToken": "g7",
       "state": "synced"
     },
     "data-model": {
@@ -183,15 +183,15 @@
         "to-be/business-rules.md",
         "queries/open-questions.md"
       ],
-      "sourceHash": "b7283d45",
+      "sourceHash": "b40f2199",
       "sourceHashes": {
         "as-is/compliance.md": "84554c85",
-        "as-is/business-rules.md": "df70501e",
+        "as-is/business-rules.md": "e0f2af6c",
         "to-be/business-rules.md": "16908200",
-        "queries/open-questions.md": "ca1862ef"
+        "queries/open-questions.md": "25051cc8"
       },
-      "sectionReprojToken": "g1",
-      "state": "behind"
+      "sectionReprojToken": "g2",
+      "state": "synced"
     },
     "kpis": {
       "sources": [
@@ -221,16 +221,16 @@
         "as-is/data-inputs-outputs.md",
         "to-be/allocation-handoff.md"
       ],
-      "sourceHash": "49e51faa",
+      "sourceHash": "27f6321e",
       "sourceHashes": {
         "queries/": "25051cc8",
-        "as-is/scope.md": "c43a38b2",
+        "as-is/scope.md": "68ae3a7a",
         "as-is/scheduling-and-triggers.md": "473bac98",
         "as-is/exception-handling.md": "edec32a1",
         "as-is/data-inputs-outputs.md": "0f5d9994",
         "to-be/allocation-handoff.md": "cf6657ff"
       },
-      "sectionReprojToken": "g5",
+      "sectionReprojToken": "g6",
       "state": "synced"
     },
     "glossary": {
@@ -249,12 +249,12 @@
         "queries/open-questions.md",
         "as-is/business-rules.md"
       ],
-      "sourceHash": "514c7f22",
+      "sourceHash": "0e7c3045",
       "sourceHashes": {
         "queries/open-questions.md": "25051cc8",
-        "as-is/business-rules.md": "41db11be"
+        "as-is/business-rules.md": "e0f2af6c"
       },
-      "sectionReprojToken": "g3",
+      "sectionReprojToken": "g4",
       "state": "synced"
     },
     "appendix-a": {
@@ -265,7 +265,7 @@
       "sourceHashes": {
         "derived": "\u0000absent\u0000"
       },
-      "sectionReprojToken": "g0",
+      "sectionReprojToken": "g1",
       "state": "synced"
     }
   },

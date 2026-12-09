@@ -259,22 +259,22 @@ updatedAt: 2026-11-20T10:57:54.543+02:00
 description: |
   Capture the current trigger, flow, outcome, and scope boundary.
 answer: |
-  Five portals are live; additional master-list entries are expansion scope. The nightly process checks invoices and records outcomes.
+  Each night the bot checks five live portals, downloads and emails new invoice PDFs, and sends a separate report; downstream processing starts afterward.
 provenance: |
-  wiki/as-is/overview.md; wiki/as-is/scope.md; wiki/as-is/scheduling-and-triggers.md; wiki/as-is/exception-handling.md
+  Current Process Overview; Current Scope; Scheduling and Triggers; BR-010.
 updatedBy: Cartographer
-updatedAt: 2026-12-09T13:51:00.790+02:00
+updatedAt: 2026-12-09T16:22:50.028+02:00
 ```
 
 ```task-record chk_systems_data_59b2e0
 description: |
   Identify systems and business artifacts observed in the current process.
 answer: |
-  Municipality master Excel files hold portal passwords; staff use individual profiles; report goes to Rita Sewraj and FIRtech Support Desk.
+  Staff use individual portal profiles; PDFs go to the bot mailbox; the daily report goes separately to Rita Sewraj and FIRtech Support Desk.
 provenance: |
-  wiki/as-is/data-inputs-outputs.md; wiki/as-is/scope.md; CR057 Cartographer Answers.xlsx
+  Data Inputs and Outputs; Scheduling and Triggers; Email Invoice step; BR-010; CR057 Cartographer Answers.xlsx.
 updatedBy: Cartographer
-updatedAt: 2026-12-09T13:51:00.790+02:00
+updatedAt: 2026-12-09T16:22:50.028+02:00
 ```
 
 ```task-record chk_compliance_policy_559e9c

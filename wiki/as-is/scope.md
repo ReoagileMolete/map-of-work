@@ -2,7 +2,7 @@
 friendly_name: Current scope
 generated:
   by: business-analysis/1.13.81
-  at: 2026-12-09T11:37:56Z
+  at: 2026-12-09T14:22:51Z
 verified:
   - by: human:reoagile@firtech.co.za
     at: 2026-11-20T12:56:03Z
@@ -17,7 +17,11 @@ sources:
 
 ## Included
 
-The current process runs nightly at 22:00 Africa/Johannesburg and checks the five production-live municipal portals: City of Johannesburg, City of Cape Town, eThekwini Municipality (Durban), City of Tshwane (Pretoria), and Ekurhuleni. It processes portal/account work sequentially, compares invoice dates with the previous successful checkpoint, retrieves newly available invoices, logs and emails PDFs, updates the checkpoint according to the run outcome, and generates and distributes the daily report.
+The current process runs nightly at 22:00 Africa/Johannesburg and checks the five production-live municipal portals: City of Johannesburg, City of Cape Town, eThekwini Municipality (Durban), City of Tshwane (Pretoria), and Ekurhuleni. It processes portal/account work sequentially, compares invoice dates with the previous successful checkpoint, and downloads and logs newly available invoices. The same nightly automation emails the invoice PDFs to the configured bot mailbox and sends the daily report separately. It updates the checkpoint according to the run outcome.
+
+## Downstream work outside the current process
+
+A separate process takes over after the invoice PDFs are emailed. Downstream invoice processing, including SAP capture and CC/GL allocation, is outside the nightly run. Reoagile Molete confirmed this boundary on 9 December 2026; UAT test TC010 documents delivery to the configured bot mailbox.
 
 ## Excluded from the current process; in scope for CR057
 
