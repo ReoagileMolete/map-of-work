@@ -1,8 +1,8 @@
 ---
 friendly_name: Open questions
 generated:
-  by: business-analysis/1.7.0
-  at: 2026-12-01T14:16:12Z
+  by: business-analysis/1.13.81
+  at: 2026-12-09T12:18:58Z
 sources:
   - resource: /raw/cr057-municipal-statements-signed.pdf
     title: Change Request Document — scope and implementation requirements
@@ -11,6 +11,17 @@ sources:
 ---
 
 # Open Questions and Assumptions
+
+## Latest answers and remaining decisions
+
+This reconciliation supersedes the older open-item wording below. Sources: user clarifications in this conversation and [CR057 Cartographer Answers.xlsx](../raw/sources/CR057%20Cartographer%20Answers.xlsx), sheets `Project answers` and `Portals`.
+
+- Five portals are live; the new portals are additions, not a scope discrepancy. Retain cohort UAT before enablement. The bot logs into each portal; detailed access and account configuration belong in the municipality master files, not the process document.
+- Run at 22:00 South Africa time each calendar day, including weekends and holidays. There is no fixed finish deadline. Start collecting on go-live night without a backlog sweep. Workbook pilot timing is not an approved deadline.
+- Allow 60 seconds for each portal action, then wait 60 seconds and retry once after failure. If it fails again, record an application exception with the reason, notify FIRtech Support Desk and continue where possible. Other processing failures are recorded as business exceptions with a reason. Send the Finance summary to Rita Sewraj and FIRtech Support Desk. Support staff use individual profiles; the audit trail identifies the individual.
+- If multiple invoices for the same municipal account appear in the same month, flag every invoice in the group as a **possible duplicate**, even if amounts differ. The flag is not proof of an exact duplicate. Review ownership and what happens to AP delivery and checkpoint advancement while review is pending remain open.
+- SQL Server, restricted SharePoint and Microsoft 365 Graph are selected. Physical SQL and fallback-log settings, storage location/access, and mailbox identity/permissions and delivery evidence remain implementation details. AP pickup and SAP allocation stay downstream; the collection bot sends the invoice to AP.
+- Detailed portal login steps, credentials, peak load, file-size limits and privacy classification are not PDD questions.
 
 ## Scope and assumptions
 
