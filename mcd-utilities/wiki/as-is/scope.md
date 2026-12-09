@@ -1,8 +1,8 @@
 ---
 friendly_name: Current scope
 generated:
-  by: business-analysis/1.7.0
-  at: 2026-11-20T12:41:42Z
+  by: business-analysis/1.13.81
+  at: 2026-12-09T11:37:56Z
 verified:
   - by: human:reoagile@firtech.co.za
     at: 2026-11-20T12:56:03Z
@@ -21,7 +21,7 @@ The current process runs nightly at 22:00 Africa/Johannesburg and checks the fiv
 
 ## Excluded from the current process; in scope for CR057
 
-The 19-portal inventory contains the five current production portals plus 14 additional municipalities to be automated under the new CR. Those 14 portals are not current-state behavior; portal-specific implementation and enablement belong to the change request. The inventory records their URLs and high-level statement-access descriptions.
+The supplied inventory identifies five portals already live and additional municipalities to be added. The five live portals remain the current-process baseline; the additional inventory entries are new portal scope, not current live behavior. Portal passwords are held in the municipality master Excel files; this process document does not reproduce passwords or detailed login/search instructions. FIRtech Support Desk supports portal access, and staff members use their own profiles so the portal audit trail reflects the individual name.
 
 ## Evidence boundary
 
