@@ -1,17 +1,17 @@
 <!-- pdd:doc header="Municipal Statement Downloads | Process Definition Document" footer="Confidential | McDonald’s South Africa" client="McDonald’s South Africa" author="FIRtech Business Analysis" date="23 November 2026" version="1.0" process="Municipal Statement Downloads" -->
 
-<!-- pdd:section id=business-context sources=as-is/overview.md,as-is/pain-points.md,to-be/overview.md,to-be/benefits.md reproj=g4 -->
+<!-- pdd:section id=business-context sources=as-is/overview.md,as-is/pain-points.md,to-be/overview.md,to-be/benefits.md,queries/open-questions.md reproj=g5 -->
 # 1. Business Context
 
-This document covers nightly municipal invoice retrieval for McDonald’s South Africa, from the five-portal current operation to the planned 19-portal future scope after the 14 additions pass full-group UAT. The future collection includes sending each saved invoice to the dedicated AP mailbox and tracking delivery separately; a separate bot monitors and picks up invoices downstream, while Finance receives a separate run summary and SAP allocation remains a distinct non-gating handoff.
+This document covers nightly municipal invoice retrieval for McDonald’s South Africa. Five portals are already live; additional portals join the nightly operation after group UAT. The future collection includes sending each saved invoice to the dedicated AP mailbox and tracking delivery separately; a separate bot monitors and picks up invoices downstream, while Finance receives a separate run summary and SAP allocation remains a distinct non-gating handoff.
 
 ## 1.1 Problem Statement
 
-The current automated run checks five municipal portals nightly, while CR057 requests 14 additional portals. The available evidence identifies limited coverage, portal variation, and manual retrieval effort as the reasons for expansion. Production volume, failure rates, handling time, and quantified financial or compliance exposure have not been established.
+The current automated run checks five municipal portals nightly, while the expansion adds new portals. The available evidence identifies limited coverage, portal variation, and manual retrieval effort as the reasons for expansion. Production volume, failure rates, handling time, and quantified financial or compliance exposure have not been established.
 
 ## 1.2 Objectives
 
-- Extend nightly invoice retrieval from the five current portals to 19 after the 14 additional portals pass full-group UAT.
+- Extend nightly invoice retrieval beyond the five live portals after the additions pass full-group UAT.
 - Track collection requests by municipality, account number, and billing period; preserve account numbers as text and check the register before retrieving an invoice again.
 - Retry once when a portal is unavailable; record persistent unavailability and continue to the next account.
 - Save and link the correct invoice, then email it to the AP address for a separate bot to monitor and pick up for processing.
@@ -23,7 +23,7 @@ The future design extends portal coverage and makes account-level collection, in
 
 [Refine section](delegate:refine-section?section=business-context)
 
-<!-- pdd:section id=scope sources=as-is/scope.md,entities/applications/,to-be/overview.md,to-be/design-decisions.md reproj=g3 -->
+<!-- pdd:section id=scope sources=as-is/scope.md,entities/applications/,to-be/overview.md,to-be/design-decisions.md,queries/open-questions.md reproj=g4 -->
 # 2. Scope
 
 This section defines the process identity, included and excluded work, and systems known from current evidence. The collection workflow includes automated invoice email delivery and a separate Finance summary; downstream AP mailbox monitoring/pickup and SAP processing remain external dependencies. SQL Server is the selected future register, and a restricted SharePoint document library is the selected PDF store; production paths, schema, and access groups remain open.
@@ -45,7 +45,7 @@ This section defines the process identity, included and excluded work, and syste
 
 | In Scope | Out of Scope |
 |---|---|
-| Read the required account numbers from the workbook and check five current portals plus 14 CR057 additions after group UAT | Portal onboarding and configuration approval |
+| Read the required account numbers from the workbook and check five current portals plus additional portals after group UAT | Portal onboarding and configuration approval |
 | Search each configured account, generate and download newly available invoices; retry a portal failure once, then continue | SAP invoice capture and posting |
 | Validate invoice identity and duplicates; prevent repeat storage and repeat email forwarding | CC/GL allocation, including the adjacent Action Center task and vendor-master update |
 | Save and link the correct PDF; record collection, delivery, and checkpoint details in the register | AP mailbox-monitoring bot implementation and downstream invoice processing |
@@ -64,18 +64,18 @@ This section defines the process identity, included and excluded work, and syste
 | **SQL Server register** | Stores collection, duplicate, delivery, and checkpoint records; production database/schema remain open. | Database access |
 | **Restricted SharePoint document library** | Stores original invoice PDFs and provides their file references. | Microsoft 365 Graph API; site/library path open |
 | **Microsoft 365 Graph API and dedicated AP mailbox** | Sends the saved invoice to the AP mailbox for a separate downstream bot. | Graph API; mailbox identity/permissions open |
-| **Microsoft 365 Graph API and Finance recipients** | Sends the separate collected/outstanding run summary. | Graph API; recipient list/permissions open |
+| **Microsoft 365 Graph API and Finance recipients** | Sends the separate collected/outstanding run summary. | Graph API; recipients are Rita Sewraj and FIRtech Support Desk; permissions remain open |
 
 [Refine section](delegate:refine-section?section=scope)
 
-<!-- pdd:section id=current-state sources=as-is/overview.md,as-is/process.bpmn,as-is/steps/,as-is/metrics.md,as-is/pain-points.md reproj=g3 -->
+<!-- pdd:section id=current-state sources=as-is/overview.md,as-is/process.bpmn,as-is/steps/,as-is/metrics.md,as-is/pain-points.md,as-is/scheduling-and-triggers.md reproj=g4 -->
 # 3. Current State
 
-The current automated process checks five production-live municipal portals each night. It searches configured accounts, retrieves newly available invoices, records outcomes, and distributes a daily report; downstream SAP capture, CC/GL allocation, and AP email are adjacent work.
+The current automated process checks five production-live municipal portals each night. The bot logs into each portal, retrieves newly available invoices and records outcomes. The run summary goes to Rita Sewraj and FIRtech Support Desk. In the expanded process, the collection bot emails saved invoices to AP; mailbox pickup, SAP capture and CC/GL allocation are downstream.
 
 ## 3.1 Overview
 
-At 22:00 Africa/Johannesburg, the scheduled run validates its database connection, loads the five current portal/account work items and prior checkpoint, and processes them sequentially. The automation logs into each portal, searches the configured account, compares invoice dates with the previous successful login/checkpoint, downloads new invoices, logs successful downloads, and sends invoice PDFs and a daily Excel report by email. The production database, volumes, runtime targets, and some failure/recovery details are not established by the available evidence.
+At 22:00 Africa/Johannesburg, the scheduled run validates its database connection, loads the five current portal/account work items and prior checkpoint, and processes them sequentially. The automation logs into each portal, searches the configured account, compares invoice dates with the previous successful login/checkpoint, downloads new invoices, logs successful downloads, and sends invoice PDFs and a daily Excel report by email. The production SQL configuration and recovery setup remain implementation details. There is no fixed finish deadline.
 
 ## 3.2 Current Flow
 
@@ -85,7 +85,7 @@ At 22:00 Africa/Johannesburg, the scheduled run validates its database connectio
 |---|---|
 | 1 | Start the nightly scheduled run and validate the database connection. |
 | 2 | Load the five current portal profiles, account work, and previous checkpoint. |
-| 3 | Select the next portal/account and log in. Johannesburg uses Account Number and PIN; the other four documented portals use Account Number. |
+| 3 | Select the next configured portal/account and log into the portal. |
 | 4 | Search the account and compare invoice dates with the previous successful login/checkpoint. |
 | 5 | If no new invoice is available, record a not-downloaded/no-new-invoice outcome. |
 | 6 | Select and download newly available invoices as PDFs. A failed login or retrieval is retried once; persistent failure is recorded and processing continues. |
@@ -111,7 +111,7 @@ At 22:00 Africa/Johannesburg, the scheduled run validates its database connectio
 
 | Where | What breaks | Impact |
 |---|---|---|
-| Portal coverage | Current automated baseline covers five production portals; CR057 requests 14 additions. | Manual retrieval remains necessary for the expanded scope. |
+| Portal coverage | Current automated baseline covers five production portals; new portals are planned additions. | Manual retrieval remains necessary for the expanded scope. |
 | Portal interaction | Portals vary in navigation and account-search behavior. | More setup and validation effort across portals. |
 | Performance baseline | Production volumes, handling time, and failure rates are not stated. | Benefits and service targets cannot yet be quantified. |
 
@@ -207,10 +207,10 @@ At 22:00 Africa/Johannesburg, the scheduled run validates its database connectio
 
 [Refine section](delegate:refine-section?section=current-state)
 
-<!-- pdd:section id=target-state sources=to-be/overview.md,to-be/process.bpmn,to-be/bpmn-details.md,to-be/transformation-decisions.md,to-be/participants-and-lanes.md,to-be/events-and-triggers.md,to-be/activities.md,to-be/gateways-and-routes.md,to-be/message-and-timer-flows.md,to-be/data-objects.md,to-be/transaction-state-model.md,to-be/exception-handling.md,to-be/allocation-handoff.md,to-be/benefits.md reproj=g12 -->
+<!-- pdd:section id=target-state sources=to-be/overview.md,to-be/process.bpmn,to-be/bpmn-details.md,to-be/transformation-decisions.md,to-be/participants-and-lanes.md,to-be/events-and-triggers.md,to-be/activities.md,to-be/gateways-and-routes.md,to-be/message-and-timer-flows.md,to-be/data-objects.md,to-be/transaction-state-model.md,to-be/exception-handling.md,to-be/allocation-handoff.md,to-be/benefits.md,queries/open-questions.md reproj=g13 -->
 # 4. Future State
 
-The future collection process reads required account numbers from the workbook, checks each municipality/account/billing-period transaction against the SQL Server register, searches the portal, generates and downloads the invoice, validates duplicate status, and saves and links a correct PDF in the restricted SharePoint library. It emails the saved invoice through Microsoft 365 Graph API to the dedicated AP mailbox and tracks delivery separately; a separate bot monitors the mailbox and picks up the invoice. The process continues through accounts, sends Finance a separate run summary, and tracks the SAP allocation handoff independently; SAP work does not gate collection completion. The five current portals remain the baseline, and the 14 CR057 additions are enabled together only after full-group UAT.
+The expanded collection process reads account numbers from the municipality master workbook, logs into each configured portal, and collects newly available invoices. It checks the SQL Server register and stores valid invoice PDFs in the restricted SharePoint library. The required same-account, same-month review check flags every invoice in the group even when amounts differ. This requirement is specified in BR-015; the embedded process diagram does not yet show the review branch because its owner and effect on AP delivery and checkpoint advancement are open. It emails the saved invoice through Microsoft 365 Graph API to the dedicated AP mailbox and tracks delivery separately; a separate bot monitors the mailbox and picks up the invoice. The process continues through accounts, sends Finance a separate run summary, and tracks the SAP allocation handoff independently; SAP work does not gate collection completion. The five current portals remain the baseline, and the additional portals are enabled together only after full-group UAT.
 
 ## 4.1 Vision
 
@@ -401,7 +401,7 @@ In the adjacent SAP process, the vendor-master lookup currently determines CC/GL
 
 | Area | AS-IS | TO-BE | Why / How |
 |---|---|---|---|
-| Portal coverage | Five production portals. | Add 14 portals, enabled together after full-group UAT. | Expand nightly coverage after a cohort release gate. |
+| Portal coverage | Five production portals. | Add the new portals as a group after full-group UAT. | Expand nightly coverage after a cohort release gate. |
 | Persistent portal failure | One retry, then record failure and continue. | Retain and formalize one retry, failure reason, Operations/Support notification, checkpoint retention, and continuation. | Improves visibility while isolating portal failures. |
 | Collection completion and checkpoint | Current checkpoint behavior is incompletely specified. | Mark collection complete and advance the applicable checkpoint when the correct PDF is saved and linked; track AP delivery separately, and keep SAP allocation non-gating. | Separates completed collection from delivery follow-up and downstream allocation. |
 | Run outcomes | Daily report exists; failure-state detail is limited. | Continue where possible and end complete or partial based on recorded failures. | Makes partial completion explicit. |
@@ -415,33 +415,34 @@ The process model includes one collection start, three collection lanes, account
 
 [Refine section](delegate:refine-section?section=target-state)
 
-<!-- pdd:section id=business-rules sources=as-is/business-rules.md,to-be/business-rules.md,to-be/allocation-handoff.md reproj=g4 -->
+<!-- pdd:section id=business-rules sources=as-is/business-rules.md,as-is/scheduling-and-triggers.md,as-is/exception-handling.md,queries/open-questions.md,to-be/business-rules.md,to-be/allocation-handoff.md reproj=g5 -->
 # 5. Business Rules
 
-The rules below distinguish current verified behavior from confirmed future-state requirements. Rules for the 14 new portals apply after they pass the full-group UAT release gate; portal-specific search and access rules remain to be confirmed.
+Five portals are already live. New portals join after group UAT. The rules below distinguish current behavior from requirements for the expanded process.
 
 *Table 9. Business rules*
 
 | Rule ID | Description |
 |---|---|
-| BR-001 | The current nightly run starts at 22:00 Africa/Johannesburg time. The future run schedule is to be confirmed. |
-| BR-002 | The current run checks five production-live portals sequentially; the future scope includes 14 additions, enabled together only after full-group UAT. |
-| BR-003 | Compare invoice dates with the applicable portal checkpoint to identify new invoices; initial lookback and precise date logic remain open. |
+| BR-001 | Start at 22:00 Africa/Johannesburg every calendar day, including weekends and public holidays. No fixed completion deadline. Source: `CR057 Cartographer Answers.xlsx`, `Project answers` / Production schedule, and user clarification. |
+| BR-002 | The current run checks five production-live portals sequentially; the future scope includes additions, enabled together only after full-group UAT. |
+| BR-003 | Use the applicable portal checkpoint to identify newly available invoices. Begin collecting on go-live night; do not sweep the historical backlog. The exact initial checkpoint value and date comparison are implementation details. Source: `CR057 Cartographer Answers.xlsx`, `Project answers` / Backlog, First-run lookback and Checkpoint date. |
 | BR-004 | Download newly available invoices for configured accounts. |
-| BR-005 | Current Johannesburg searches use Account Number and PIN; the other four documented current portals use Account Number. Future portal search profiles remain open. |
+| BR-005 | The bot logs into each configured portal. Keep portal-specific login instructions and account details in the municipality master files, not in this document. Source: user clarification in §11. |
 | BR-006 | Record successful invoice downloads with Account Number, Municipality, Download Count, and Created Date/Time; future record schema remains open. |
 | BR-007 | The current daily report distinguishes downloaded and not-downloaded accounts for the execution date; future report detail remains open. |
 | BR-008 | Use the term invoice consistently for each retrieved municipal invoice in process requirements, reports, and operating records. |
 | BR-009 | In the separate SAP workflow, a vendor-master CC/GL mismatch creates a Rentals Action Center task. After submission, email Rental Team Lead Rita Sewraj to update the vendor master with the vendor number, selected cost centre, and municipal account number. |
 | BR-010 | Collection is complete when the correct invoice PDF is saved and linked to its register entry. AP email delivery is part of collection and tracked separately; downstream mailbox pickup and SAP allocation do not gate the collection checkpoint. |
-| BR-011 | If a portal is unavailable, retry once. If still unavailable, record the reason, notify Automation Support, retain the applicable checkpoint, and continue to the next account. |
+| BR-011 | Allow up to 60 seconds for each portal action; if it fails, wait 60 seconds and retry once. On repeat failure, record an application exception and its reason, notify FIRtech Support Desk, retain the applicable checkpoint, and continue where possible. Source: user clarification in §11. |
 | BR-012 | When no new invoice is available, record the no-invoice outcome, leave the checkpoint unchanged, and continue to the next portal. |
 | BR-013 | When a confirmed duplicate is recorded and linked to its existing file, do not store or forward it again; continue processing the next account. |
 | BR-014 | If database or daily-report work fails, record the failure, continue where possible, and finish with a partial outcome; database unavailability uses run-log fallback and retains the affected checkpoint. |
+| BR-015 | Flag every invoice for the same municipal account number and month as a possible duplicate for review, even if the amounts differ. Do not assume one invoice per account per month. The flag does not confirm an exact duplicate. Evidence: user-stated requirement following a municipal billing incident; see `queries/open-questions.md`. |
 
 [Refine section](delegate:refine-section?section=business-rules)
 
-<!-- pdd:section id=data-model sources=entities/artifacts/,as-is/data-inputs-outputs.md,to-be/data-objects.md reproj=g3 -->
+<!-- pdd:section id=data-model sources=entities/artifacts/,as-is/data-inputs-outputs.md,to-be/data-objects.md,queries/open-questions.md reproj=g4 -->
 # 6. Data Model
 
 The future process tracks seven logical records—Run, Transaction, Statement/Invoice, File, Delivery, Result, and Configuration. SQL Server is the selected register for processing and delivery statuses, and original invoice PDFs are stored in a restricted SharePoint document library. Microsoft 365 Graph API sends saved invoices to the dedicated AP mailbox and a separate collected/outstanding summary to Finance. Production SQL schema, SharePoint path/access groups, mailbox identities/permissions, and field-level privacy classifications remain open.
@@ -520,10 +521,10 @@ Additional decision-driving fields and privacy classifications remain open.
 | Integration (System → System) | Fields passed | Connector / type | Endpoint + Auth |
 |---|---|---|---|
 | Orchestrator → UiPath collection workflow | Schedule and run inputs | UiPath Orchestrator scheduled execution; first test is manually started from Studio | Tenant/folder configuration and schedule remain to be confirmed |
-| Collection workflow ↔ municipal portals | Municipality, account number, billing period, and portal-specific search criteria | Portal interaction using portal register URL and UiPath credential asset; OTP pause where required | Per-portal access, selectors, and authentication profile remain to be confirmed |
+| Collection workflow ↔ municipal portals | Configured municipality, account number and billing period | The bot logs into the portal and checks for newly available invoices | Detailed setup stays with the municipality master files and is not required in this PDD |
 | Collection workflow ↔ SQL Server register | Run, transaction, invoice, file, delivery, result, and configuration records | SQL Server integration; physical schema/connection approach open | Production instance/schema and connection authentication remain to be confirmed |
 | Collection workflow → SharePoint document library | Correct invoice PDF and file metadata/reference | Microsoft 365 Graph API; restricted document library | Site/library path and required Graph permissions remain to be confirmed |
-| Collection workflow → AP mailbox and Finance recipients | Saved invoice to AP; separate collected/outstanding run summary to Finance | Microsoft 365 Graph API email delivery | Mailbox identities, recipient list, and Graph permissions remain to be confirmed |
+| Collection workflow → AP mailbox, Rita Sewraj and FIRtech Support Desk | Saved invoice to AP; separate collected/outstanding summary to Rita and Support | Microsoft 365 Graph API email delivery | AP mailbox identity, Graph permissions and delivery evidence remain to be confirmed |
 | Collection workflow → separate SAP allocation process | Saved invoice and available handoff context | Separate downstream handoff; transport details open | Recipient, payload, acknowledgment, and authentication remain to be confirmed |
 
 [Refine section](delegate:refine-section?section=data-model)
@@ -550,7 +551,7 @@ The user-confirmed ownership assignments cover process accountability, operation
 | UiPath collection workflow and Orchestrator | Coordinate collection and scheduled execution; the first test starts manually from Studio. |
 | AP mailbox-monitoring bot | Separate downstream bot monitors the AP mailbox and picks up invoices for processing. |
 | Authorised portal user | Enters OTP when required; named users and the pause/resume arrangement remain open. |
-| Finance recipients | Receive the separate collected/outstanding summary after each run; named recipients remain open. |
+| Rita Sewraj and FIRtech Support Desk | Receive the separate collected/outstanding Finance summary after each run. |
 | Municipal portals | External systems used to search municipal accounts, generate invoices, and retrieve PDFs. |
 | SQL Server register | System of record for transaction, processing, duplicate, delivery, and checkpoint status; production schema remains open. |
 | Restricted SharePoint document library | Stores original invoice PDFs and provides file references; site/library path and access groups remain open. |
@@ -565,7 +566,7 @@ The user-confirmed ownership assignments cover process accountability, operation
 <!-- pdd:section id=raci sources=entities/people/raci.md reproj=g4 -->
 # 7.2 RACI
 
-This RACI reflects the user-confirmed ownership assignments. The AP mailbox-monitoring bot is separate from collection delivery, Finance reporting, and the SAP allocation handoff. Named recipients and operational notification details remain open.
+This RACI reflects the user-confirmed ownership assignments. The AP mailbox-monitoring bot is separate from collection delivery, Finance reporting, and the SAP allocation handoff. Rita Sewraj and FIRtech Support Desk receive the Finance summary. FIRtech Support Desk receives persistent portal-failure alerts; the alert channel remains an implementation detail.
 
 ### Coordinate and execute the collection run
 **Responsible:** UiPath collection workflow and Orchestrator.
@@ -595,7 +596,7 @@ This RACI reflects the user-confirmed ownership assignments. The AP mailbox-moni
 **Responsible:** UiPath collection workflow and reporting service.
 **Accountable:** Rita Sewraj, Finance reporting owner.
 **Consulted:** Finance.
-**Informed:** Finance recipients; the named list remains open.
+**Informed:** Rita Sewraj and FIRtech Support Desk receive the post-run Finance summary.
 
 ### Monitor scheduled runs and coordinate recovery
 **Responsible:** FIRtech Support Desk.
@@ -623,7 +624,7 @@ This RACI reflects the user-confirmed ownership assignments. The AP mailbox-moni
 
 [Refine section](delegate:refine-section?section=raci)
 
-<!-- pdd:section id=exceptions sources=as-is/exception-handling.md,to-be/exception-handling.md reproj=g2 -->
+<!-- pdd:section id=exceptions sources=as-is/exception-handling.md,queries/open-questions.md,to-be/exception-handling.md reproj=g3 -->
 # 8. Exceptions and Error Handling
 
 The collection process has confirmed retry, duplicate, and email-delivery outcomes; SAP allocation and mailbox pickup remain separate downstream work. Some portal-specific file-validation rules, retry timing, and database recovery details remain open.
@@ -637,7 +638,8 @@ The collection process has confirmed retry, duplicate, and email-delivery outcom
 | Portal unavailable | The municipal portal cannot be accessed. | Existing operation retries a failure once; persistent-failure specifics are limited in current evidence. | Retry once; if still unavailable, record the reason and continue to the next account. |
 | Invoice retrieval failure | Invoice download does not succeed. | Existing operation retries retrieval once; persistent-failure specifics are limited in current evidence. | Retry once; record persistent failure, notify Automation Support, retain the applicable checkpoint, and continue. |
 | No new invoice | Search finds no invoice for the request. | Record a no-new-invoice/not-downloaded outcome. | Record the outcome, leave the checkpoint unchanged, and continue. |
-| Duplicate invoice | Register or file comparison identifies an invoice already collected. | Current duplicate behavior is not established by available evidence. | Record and link the duplicate to the existing file; do not store or email it again. A different PDF with the same official document number is flagged as a possible revision. |
+| Confirmed exact duplicate | Register and file comparison identify the same previously collected PDF. | Current automated duplicate behavior is not established. | Link to the existing file; do not store or email an exact repeat again. Do not use this disposition for possible duplicates. |
+| Possible duplicate invoices | Two or more invoices share the same municipal account number and month, even if their amounts differ. | A municipality issued two invoices for one account in the same month; automated flagging is not evidenced. | Flag every invoice in the group for review, including a previously collected invoice if a second one arrives later. Do not automatically discard an invoice based on the flag. |
 | AP email delivery failure | The saved invoice email is not sent successfully. | Current delivery retry details are not established by available evidence. | Track delivery separately and retry an outstanding delivery from the saved invoice; do not repeat delivery already recorded as sent. |
 | Database/checkpoint failure | The register or checkpoint cannot be read or updated. | Connection is validated; recovery details are open. | Record failure where possible, retain the affected checkpoint, continue where possible, and finish with a partial outcome. |
 | Finance summary failure | The post-run summary cannot be generated or delivered. | Current handling is not established by available evidence. | Record the reporting failure and finish with a partial outcome; retry policy remains open. |
@@ -657,11 +659,13 @@ The collection process has confirmed retry, duplicate, and email-delivery outcom
 
 ## 8.3 HITL and Action Center Task Form Specifications
 
-No human task is part of the confirmed nightly retrieval flow. The Rentals Action Center task for CC/GL selection is part of the adjacent SAP process, not this collection build; the task details are recorded as adjacent-process information rather than a collection form specification.
+The required duplicate check flags all matching invoices for human review. The flag alone is not an approval decision. The Rentals Action Center task for CC/GL selection belongs to the separate downstream SAP process.
+
+==TBD: Name the possible-duplicate reviewer and confirm how AP delivery and checkpoint advancement work while review is pending.==
 
 [Refine section](delegate:refine-section?section=exceptions)
 
-<!-- pdd:section id=compliance sources=as-is/compliance.md,to-be/business-rules.md reproj=g0 -->
+<!-- pdd:section id=compliance sources=as-is/compliance.md,as-is/business-rules.md,to-be/business-rules.md,queries/open-questions.md reproj=g1 -->
 # 9. Compliance and Regulatory
 
 Available requirements call for centralized logging and monitoring; UAT evidence confirms successful-download database records and daily outcome reporting. No specific regulatory framework, retention period, privacy classification, or access policy is stated in the available evidence.
@@ -687,6 +691,7 @@ Available requirements call for centralized logging and monitoring; UAT evidence
 | BR-012 | No-new-invoice gateway | No-invoice outcome and unchanged checkpoint record. |
 | BR-013 | Confirmed duplicate outcome | Duplicate result linked to the existing file; no duplicate storage or email forwarding. |
 | BR-014 | Database/report failure and run-outcome routes | Run-log failure record and partial run status; log location and retention are open. |
+| BR-015 | Same-account, same-month invoice review | Record a possible-duplicate flag on every invoice in the group, even if amounts differ. Keep this distinct from the exact-repeat outcome. |
 
 The evidence does not identify a named regulation or compliance window that can be mapped to a specific process task. The adjacent SAP allocation rule is not an in-scope nightly control.
 
@@ -696,7 +701,7 @@ Current evidence includes a successful-download record with Account Number, Muni
 
 [Refine section](delegate:refine-section?section=compliance)
 
-<!-- pdd:section id=kpis sources=to-be/benefits.md,to-be/kpis-and-monitoring.md reproj=g2 -->
+<!-- pdd:section id=kpis sources=to-be/benefits.md,to-be/kpis-and-monitoring.md,as-is/scheduling-and-triggers.md,as-is/exception-handling.md,queries/open-questions.md reproj=g3 -->
 # 10. KPIs and Acceptance Criteria
 
 Production baselines and target thresholds have not been supplied. The measures below are candidates for the process owner to approve; the only numeric process limits stated as requirements are the single retry and full-group UAT release gate.
@@ -707,29 +712,32 @@ Production baselines and target thresholds have not been supplied. The measures 
 
 | KPI | Target / acceptance signal |
 |---|---|
-| Enabled portal coverage | 19 portals in configured scope after all 14 additions pass full-group UAT; current production baseline is five. |
+| Enabled portal coverage | Five portals are live; the additions join only after group UAT. |
 | Portal completion | Report attempted, successful, no-invoice, and failed outcomes by portal for each run; numeric success-rate target not confirmed. |
 | First-attempt and retry recovery | Measure first-attempt success and retry recovery separately; one retry maximum per login/search or retrieval failure. Target rate not confirmed. |
 | Checkpoint correctness | No-invoice or failed portal retains prior checkpoint; checkpoint advances after successful download. |
 | Persistent portal failures | Record portal and reason, notify Operations/Support, and continue to the next portal; numeric tolerance and notification SLA not confirmed. |
-| Run duration and portal duration | Capture run and per-portal duration; completion SLA and target percentiles not confirmed. |
-| Daily report timeliness | Record report completion/delivery outcome; deadline and target not confirmed. |
+| Run duration and portal duration | Capture actual run and portal duration for monitoring. There is no fixed run completion deadline. |
+| Daily report delivery | Send the summary after the run to Rita Sewraj and FIRtech Support Desk. Record the delivery outcome. |
 | Database/reporting failures | Record failures and finish partial where applicable; numeric tolerance and recovery targets not confirmed. |
 
 ## 10.2 Acceptance Criteria
 
-- All 14 additional portals remain disabled until the complete 14-portal group passes UAT; then the future configured scope contains 19 portals.
+- The five live portals remain in production. Enable the additional portals together only after the group passes UAT.
 - Each enabled portal is processed sequentially and its outcome is represented in the run results.
 - A login/search failure and invoice retrieval failure each receive no more than one retry.
 - Persistent portal failure is recorded with a reason, triggers Operations/Support notification, retains that portal's checkpoint, and does not prevent processing the next portal.
 - A no-new-invoice result is recorded, does not advance the portal checkpoint, and continues to the next portal.
-- Saving and linking the correct invoice completes collection and advances the applicable portal checkpoint; AP email delivery has its own status, and neither downstream mailbox pickup nor SAP allocation gates collection completion.
+- For invoices not flagged for review, saving and linking the correct invoice completes collection and advances the applicable portal checkpoint; AP email has its own status, and neither downstream mailbox pickup nor SAP allocation gates collection completion. Checkpoint and AP delivery handling for flagged invoices remain open.
 - Database or daily-report failure is recorded; processing continues where possible and the run ends partial.
-- Production KPI thresholds, run/report deadlines, volumes, and measurement windows are approved before operational acceptance.
+- Verify that the run starts at 22:00 South Africa time every day, including weekends and public holidays. There is no fixed finish deadline.
+- Verify that a failed portal action has a 60-second timeout, followed by a 60-second wait and one retry. Verify the failure reason and Support notification if the retry fails.
+- Verify that two invoices for one municipal account in the same month are both flagged for review even when their amounts differ; also test a second invoice arriving on a later run and a confirmed exact repeat.
+- Verify that the post-run Finance summary is sent to Rita Sewraj and FIRtech Support Desk.
 
 [Refine section](delegate:refine-section?section=kpis)
 
-<!-- pdd:section id=assumptions-risks sources=queries/,as-is/scope.md,to-be/allocation-handoff.md reproj=g2 -->
+<!-- pdd:section id=assumptions-risks sources=queries/,as-is/scope.md,as-is/scheduling-and-triggers.md,as-is/exception-handling.md,as-is/data-inputs-outputs.md,to-be/allocation-handoff.md reproj=g3 -->
 # 11. Assumptions, Constraints, Dependencies and Risks
 
 The process scope and core retry/checkpoint rules are confirmed, while technical contracts, ownership, security, and performance targets remain open. The following items must be resolved or accepted before implementation and production readiness.
@@ -738,7 +746,7 @@ The process scope and core retry/checkpoint rules are confirmed, while technical
 
 | Assumption | Detail |
 |---|---|
-| Future portal cohort | The 14 additional portals are enabled together only after full-group UAT. |
+| Future portal cohort | The additional portals are enabled together only after full-group UAT. |
 | Portal sequence | The future process continues sequential portal processing as in the evidenced current workflow; final configured order remains to be confirmed. |
 | Independent portal state | Each portal has an independently managed checkpoint in the selected SQL Server register; production instance/schema and checkpoint details remain open. |
 | AP delivery and adjacent processing | The collection bot emails each correct saved invoice to the AP mailbox and tracks delivery separately; a separate bot monitors and picks it up. SAP allocation and mailbox pickup do not gate collection completion. |
@@ -749,26 +757,27 @@ The process scope and core retry/checkpoint rules are confirmed, while technical
 | Constraint | Detail |
 |---|---|
 | Scope | Nightly municipal invoice retrieval, validation, selected SQL Server register, restricted SharePoint PDF storage, AP invoice email delivery, and separate Finance summary. AP mailbox monitoring/pickup and SAP capture/CC/GL allocation remain downstream. |
-| Current and future coverage | Five portals are current production scope; 14 additional portals are enabled together after group UAT. |
+| Current and future coverage | Five portals are current production scope; additional portals are enabled together after group UAT. |
 | Retry policy | One retry for portal login/search failure and one retry for invoice retrieval failure. |
 | Checkpoint rule | Retain the checkpoint for no-invoice and failed outcomes; advance after a successful invoice is saved and linked, independently of AP mailbox pickup or SAP allocation. AP delivery is separately tracked. |
-| Portal access and file rules | Not confirmed. |
-| Privacy and credential policy | Not confirmed. |
-| Peak volume and performance deadline | Not confirmed. |
+| Portal access | The bot logs into each configured portal. Keep account details and access instructions in the municipality master files, not this PDD. FIRtech Support Desk staff use individual profiles, so the portal audit trail identifies who logged in. |
+| File and processing exceptions | Record other processing failures as business exceptions with a reason. Do not treat a same-account, same-month flag as a confirmed duplicate. |
+| Schedule and reporting | Start nightly at 22:00 South Africa time, including weekends and public holidays, with no fixed finish deadline. Send the post-run Finance summary to Rita Sewraj and FIRtech Support Desk. |
+| First run | Start collecting on go-live night. No backlog sweep is required. |
 | Retention and audit period | Not confirmed. |
 
-Portal access:  you dont need the details for approved account mappings, login and search steps, MFA or OTP requirements, access restrictions, and download method\.  Just state that the BOt will log itnoo the portal\.  thats it\.  File acceptance: Confirm portal\-specific validation, file size limits, and how to handle incomplete, unreadable, password\-protected, or multiple PDFs\. The passwords will be in the excel master file\.  you dont need them\.  anything else that failes will be marked as a business exception with a descritpon of the reason\. Credential controls: Confirm authorised users and OTP responders, credential rotation and revocation, and access auditing\. will be FIRtech Support Desk\.  each each will log in wit their own profile and the audit trail will reflect their own name How much work must the bot handle on its busiest night? Cartographer is looking for the number of municipal accounts it checks and the number of new invoices it downloads across all 19 portals in a single run\. An account can have zero, one, or several new invoices, so give both counts\. If you know when the peak happens or the total PDF size, include those too\. The number of accounts per municipality will be contained in the municipality master excel files\.  You don’t need this level of details for this document  Privacy classification: Pending — FIRtech and McDonald’s security owners to confirm the classification and handling rules\.  Detail not requirement for this document  Performance deadlines: Latest completion no set time\.  Sometimes there maybe invoices to download and there might not be any invoices\. Finance summary:  send to Rita and the FIRtech support team  Per\-portal timeout Wait up to 60 seconds for portal action, such as login, search, or download\. If it fails, wait 60 seconds and retry once\. Then record as application exception\.  Notification to be sent to FIRtech Support Team
+Portal-specific access instructions, passwords, workload sizing and privacy classification are not required in this PDD. An account may have no new invoice, one invoice or multiple invoices in a month. On a failed portal action, wait 60 seconds and retry once; on repeat failure, record an application exception with its reason and notify FIRtech Support Desk (see BR-011).
 
 ## 11.3 Dependencies
 
 | Dependency | Type (hard/soft) | Detail |
 |---|---|---|
 | Approved portal/account master data | Hard | Rita Sewraj owns portal/profile configuration; the client supplies approved site/account mappings, authentication/search rules, credential references, and profiles before each portal is enabled. |
-| UAT and cohort approval | Hard | Rita Sewraj and Fundile Mgijima jointly own UAT/business validation and release approval; all 14 additions pass full-group UAT before being enabled together. Evidence location remains open. |
+| UAT and cohort approval | Hard | Rita Sewraj and Fundile Mgijima jointly own UAT/business validation and release approval; all additions pass full-group UAT before being enabled together. Evidence location remains open. |
 | Portal availability and authorized access | Hard | Municipal portals and valid approved credentials must be available for scheduled checks. Rita owns portal profiles; FIRtech and McDonald’s jointly govern security/credentials. Named OTP users and access prerequisites remain open. |
 | Checkpoint and run-log persistence | Hard | FIRtech owns the data/register; the selected system is SQL Server. Production instance/schema, fallback run-log location, and outage handling remain to be confirmed. |
 | Invoice storage and AP delivery | Hard | Restricted SharePoint document library and Microsoft 365 Graph API are selected; site/library path, mailbox identity, Graph permissions, and delivery recipients remain open. McDonald’s IT Team owns the AP mailbox. |
-| Finance reporting and technical notifications | Hard | Graph-based Finance summary and technical-failure notifications require confirmed recipients, channels, and contracts. Rita owns Finance reporting; FIRtech Support Desk owns operations and recovery. |
+| Finance reporting and technical notifications | Hard | Rita Sewraj and FIRtech Support Desk receive the Finance summary. FIRtech Support Desk receives failure alerts and owns operational recovery. Exact delivery configuration and evidence are implementation details. |
 | Separate AP mailbox monitoring and SAP allocation | Soft | The separate AP bot picks up emailed invoices; Amanda Ramosepele owns the SAP allocation handoff. Neither downstream activity gates collection completion or checkpoint advancement. |
 
 ## 11.4 Risks
@@ -798,7 +807,7 @@ The terms below distinguish portal retrieval from downstream invoice processing 
 | Checkpoint | Per-portal progress marker used to compare invoice dates and control the next retrieval boundary. |
 | Downloaded invoice | Municipal invoice retrieved as a file from a portal. Successful download completes that portal's nightly retrieval work. |
 | GL (General Ledger) | General-ledger account allocation handled in the adjacent SAP process. |
-| Group UAT | User acceptance testing of all 14 additional portals as a cohort before they are enabled together. |
+| Group UAT | User acceptance testing of all additional portals as a cohort before they are enabled together. |
 | Login/search failure | Portal access or account search did not complete successfully. One retry is permitted. |
 | Municipal portal | External municipality customer portal used to search an account and retrieve invoices. |
 | Nightly run | Scheduled execution that checks enabled portals sequentially and reports outcomes. |
@@ -813,21 +822,16 @@ The terms below distinguish portal retrieval from downstream invoice processing 
 
 [Refine section](delegate:refine-section?section=glossary)
 
-<!-- pdd:section id=next-steps sources=queries/open-questions.md reproj=g0 -->
+<!-- pdd:section id=next-steps sources=queries/open-questions.md reproj=g1 -->
 # 13. Next Steps
 
-Close the client-owned requirements and implementation dependencies before portal build and production enablement. Keep the five current portals distinct from the 14 additions until group UAT is complete.
+The five production portals remain live. New portals are additions; keep them separate from current production coverage until group UAT is complete. Use the municipality master files for portal and account configuration; the process document does not require those details.
 
-| # | Action item |
+| Area | Remaining decision or action |
 |---|---|
-| 1 | Complete and approve the 19-portal master list, including portal owners, account mappings, authentication/search rules, secure credential references, test accounts, profile owners, and portal-specific download methods. |
-| 2 | Confirm checkpoint system of record, initial lookback, timestamp basis, update transaction, run-log fallback location, and restart/replay behavior. |
-| 3 | Define invoice file acceptance, multi-invoice and partial-download behavior, duplicate prevention, storage, privacy classification, access, and retention. |
-| 4 | Confirm retry timing and timeouts, persistent-failure reason fields, notification channel/recipients, escalation owner, and report content/recipients/deadline. |
-| 5 | Assign process, operations, portal, database, security/credential, mailbox/reporting, and UAT owners; approve RACI and exception follow-up responsibilities. |
-| 6 | Approve production volume and peak assumptions, run and reporting SLAs, KPI baselines/targets, and measurable acceptance thresholds. |
-| 7 | Specify the adjacent invoice handoff payload, transport, acknowledgment, and failure handling without making it a nightly checkpoint gate. |
-| 8 | Complete full-group UAT for the 14 additions, retain approval evidence, then enable the cohort together. |
+| Possible duplicate review | Name the reviewer and agree the disposition, including whether to hold AP delivery or checkpoint advancement pending review. The rule to flag every invoice for the same account and month is already answered. |
+| Production setup | Confirm the SQL schema and fallback log, restricted SharePoint location and access, and AP mailbox permissions and delivery evidence. |
+| UAT | Rita Sewraj and Fundile Mgijima jointly approve group UAT for the additions. Include a same-account, same-month pair with different amounts and verify both are flagged. Retain the evidence and sign-off before enabling the additions. |
 
 [Refine section](delegate:refine-section?section=next-steps)
 
