@@ -2,7 +2,7 @@
 friendly_name: Current process overview
 generated:
   by: business-analysis/1.13.81
-  at: 2026-12-09T11:37:56Z
+  at: 2026-12-09T14:22:51Z
 verified:
   - by: human:reoagile@firtech.co.za
     at: 2026-11-20T12:56:03Z
@@ -17,7 +17,7 @@ sources:
 
 ## Purpose and outcome
 
-The nightly process checks the five live municipal customer portals for new invoices for McDonald’s South Africa locations. It logs into each portal, checks for invoices since the applicable prior checkpoint, retrieves available invoices, records outcomes, and produces a daily Finance summary. Portal passwords are held in the municipality master Excel file; this process document does not reproduce passwords or detailed login/search instructions. FIRtech Support Desk supports portal access; each staff member uses their own profile and the portal audit trail records the individual name. When an invoice is available, the bot retrieves it; a run may also find no new invoices. Five portals are already live, and the additional portals in the supplied inventory are expansion scope, not current live behavior. SAP allocation remains a separate downstream process.
+The nightly process checks the five live municipal customer portals for new invoices for McDonald’s South Africa locations. It retrieves and records newly available invoices, emails the PDFs to the configured bot mailbox, and sends a separate daily Finance summary. A separate downstream process takes over after the invoice email handoff. SAP capture and cost-centre/general-ledger (CC/GL) allocation are outside the nightly run. Portal passwords are held in the municipality master Excel file; this process document does not reproduce passwords or detailed login/search instructions. FIRtech Support Desk supports portal access; staff use individual profiles so the audit trail records the individual name. A run may find no new invoices. The other portals in the supplied inventory are expansion scope, not live behavior.
 
 ## Current scope
 
@@ -25,7 +25,9 @@ The 19-portal inventory defines the expanded automation scope: the five current 
 
 ## Trigger and flow
 
-The process runs automatically every night at 22:00 Africa/Johannesburg time from the configured UiPath Orchestrator schedule; there is no manual trigger. It validates the QA SQL Server connection, loads the five current production portal/account work and the last successful login/checkpoint, and processes portal/account work sequentially. For each portal it logs in and searches for the configured account, then compares invoice dates with the last checkpoint. If a portal attempt cannot log in or retrieve an invoice, the automation retries that portal attempt once; if it still fails, it records the portal failure and reason and continues to the next of the five current portals. Newly available invoices are retrieved, successful outcomes are recorded in `StatementSummary`, and the portal checkpoint is updated according to the run outcome; the daily Excel report is sent to McDonald’s recipients. SAP capture, CC/GL allocation, and AP email occur in an adjacent process, outside this nightly portal run. The retry delay and exact reason-code fields are not yet specified.
+The process runs automatically every night at 22:00 Africa/Johannesburg time from the configured UiPath Orchestrator schedule; there is no manual trigger. It validates the QA SQL Server connection, loads the five current production portal/account work and the last successful login/checkpoint, and processes portal/account work sequentially. For each portal it logs in and searches for the configured account, then compares invoice dates with the last checkpoint. If a portal attempt cannot log in or retrieve an invoice, the automation retries that portal attempt once; if it still fails, it records the portal failure and reason and continues to the next of the five current portals. The nightly automation retrieves newly available invoices, records successful downloads in `StatementSummary`, and emails the invoice PDFs to the configured bot mailbox. That email is the handoff to a separate downstream process; the nightly run does not perform downstream invoice processing, SAP capture, or CC/GL allocation. The run sends the daily Excel report separately and updates the checkpoint according to the run outcome. The retry delay and exact reason-code fields are not yet specified.
+
+**Evidence for the handoff:** Reoagile Molete clarified on 9 December 2026 that the same process downloads and emails the invoices and that a separate process takes over afterward. The configured bot mailbox is documented by UAT test TC010.
 
 ## Process map shape
 

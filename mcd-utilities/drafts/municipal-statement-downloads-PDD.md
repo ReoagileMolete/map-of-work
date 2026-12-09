@@ -1,9 +1,9 @@
 <!-- pdd:doc header="Municipal Statement Downloads | Process Definition Document" footer="Confidential | McDonald’s South Africa" client="McDonald’s South Africa" author="FIRtech Business Analysis" date="23 November 2026" version="1.0" process="Municipal Statement Downloads" -->
 
-<!-- pdd:section id=business-context sources=as-is/overview.md,as-is/pain-points.md,to-be/overview.md,to-be/benefits.md,queries/open-questions.md reproj=g5 -->
+<!-- pdd:section id=business-context sources=as-is/overview.md,as-is/pain-points.md,to-be/overview.md,to-be/benefits.md,queries/open-questions.md reproj=g6 -->
 # 1. Business Context
 
-This document covers nightly municipal invoice retrieval for McDonald’s South Africa. Five portals are already live; additional portals join the nightly operation after group UAT. The future collection includes sending each saved invoice to the dedicated AP mailbox and tracking delivery separately; a separate bot monitors and picks up invoices downstream, while Finance receives a separate run summary and SAP allocation remains a distinct non-gating handoff.
+This document covers nightly municipal invoice retrieval for McDonald’s South Africa. Today, the same automation checks five live portals, downloads newly available invoice PDFs and emails them to the configured bot mailbox. A separate process takes over after that handoff. Additional portals join the nightly operation after group UAT. The future design tracks delivery to the dedicated AP mailbox separately; mailbox pickup and SAP allocation remain downstream, and Finance receives a separate run summary.
 
 ## 1.1 Problem Statement
 
@@ -23,10 +23,10 @@ The future design extends portal coverage and makes account-level collection, in
 
 [Refine section](delegate:refine-section?section=business-context)
 
-<!-- pdd:section id=scope sources=as-is/scope.md,entities/applications/,to-be/overview.md,to-be/design-decisions.md,queries/open-questions.md reproj=g5 -->
+<!-- pdd:section id=scope sources=as-is/scope.md,entities/applications/,to-be/overview.md,to-be/design-decisions.md,queries/open-questions.md reproj=g6 -->
 # 2. Scope
 
-**Current production scope.** The nightly run starts at 22:00 Africa/Johannesburg and checks five live portals: Johannesburg, Cape Town, eThekwini (Durban), Tshwane (Pretoria), and Ekurhuleni. It checks configured accounts for newly available invoices and reports the run outcomes.
+**Current production scope.** The nightly run starts at 22:00 Africa/Johannesburg and checks five live portals: Johannesburg, Cape Town, eThekwini (Durban), Tshwane (Pretoria), and Ekurhuleni. The same run downloads newly available invoices for configured accounts, emails the PDFs to the configured bot mailbox, and sends a separate daily report. A separate process takes over after the invoice email handoff; SAP capture and CC/GL allocation are outside the nightly run.
 
 **CR057 scope.** The expansion adds 14 portals, bringing the target to 19. The 14 additions are not live and are to be enabled together only after full-group user acceptance testing (UAT). Per-portal access, search, and retrieval details remain implementation inputs, not evidence of production readiness.
 
@@ -71,14 +71,14 @@ For CR057, collection is complete once the correct invoice PDF is saved and its 
 
 [Refine section](delegate:refine-section?section=scope)
 
-<!-- pdd:section id=current-state sources=as-is/overview.md,as-is/process.bpmn,as-is/steps/,as-is/metrics.md,as-is/pain-points.md,as-is/scheduling-and-triggers.md reproj=g4 -->
+<!-- pdd:section id=current-state sources=as-is/overview.md,as-is/process.bpmn,as-is/steps/,as-is/metrics.md,as-is/pain-points.md,as-is/scheduling-and-triggers.md reproj=g5 -->
 # 3. Current State
 
-The current automated process checks five production-live municipal portals each night. The bot logs into each portal, retrieves newly available invoices and records outcomes. The run summary goes to Rita Sewraj and FIRtech Support Desk. In the expanded process, the collection bot emails saved invoices to AP; mailbox pickup, SAP capture and CC/GL allocation are downstream.
+The current automation checks five live municipal portals each night. The same run downloads newly available invoices and emails the PDFs to the configured bot mailbox. A separate process takes over after that handoff; downstream invoice processing, SAP capture, and CC/GL allocation are outside the nightly run. The daily report is a separate email to Rita Sewraj and FIRtech Support Desk.
 
 ## 3.1 Overview
 
-At 22:00 Africa/Johannesburg, the scheduled run validates its database connection, loads the five current portal/account work items and prior checkpoint, and processes them sequentially. The automation logs into each portal, searches the configured account, compares invoice dates with the previous successful login/checkpoint, downloads new invoices, logs successful downloads, and sends invoice PDFs and a daily Excel report by email. The production SQL configuration and recovery setup remain implementation details. There is no fixed finish deadline.
+At 22:00 Africa/Johannesburg, the scheduled run validates its database connection and loads the configured work for the five live portals and the prior checkpoint. It processes the accounts sequentially, compares invoice dates with the previous successful checkpoint, and downloads, logs, and emails newly available invoice PDFs. It sends the daily Excel report separately and updates the checkpoint according to the run outcome. The production SQL configuration and recovery setup remain implementation details. There is no fixed finish deadline.
 
 ## 3.2 Current Flow
 
@@ -92,9 +92,9 @@ At 22:00 Africa/Johannesburg, the scheduled run validates its database connectio
 | 4 | Search the account and compare invoice dates with the previous successful login/checkpoint. |
 | 5 | If no new invoice is available, record a not-downloaded/no-new-invoice outcome. |
 | 6 | Select and download newly available invoices as PDFs. A failed login or retrieval is retried once; persistent failure is recorded and processing continues. |
-| 7 | Record successful download details in `StatementSummary`; invoice email and downstream AP handling are adjacent, not part of the nightly portal flow. |
+| 7 | Record successful downloads in `StatementSummary` and email the invoice PDFs to the configured bot mailbox. The email is the handoff to the separate downstream process. |
 | 8 | Repeat for remaining portal/account work; generate the daily Excel report distinguishing downloaded and not-downloaded accounts. |
-| 9 | Email the daily report to configured recipients; update the last successful login/checkpoint according to the current run outcome. |
+| 9 | Email the daily report separately to Rita Sewraj and FIRtech Support Desk; update the last successful checkpoint according to the run outcome. |
 
 ## 3.3 Metrics
 
@@ -123,11 +123,13 @@ At 22:00 Africa/Johannesburg, the scheduled run validates its database connectio
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_municipal_invoice_download" targetNamespace="https://uipath.com/business-analysis/municipal-invoice-download">
   <bpmn:collaboration id="Collaboration_municipal_invoice_download">
     <bpmn:participant id="Participant_municipal_invoice_download" name="Municipal Invoice Download — Five Current Production Portals" processRef="Process_municipal_invoice_download" />
+    <bpmn:participant id="Participant_downstream_invoice_processing" name="Separate downstream invoice processing" />
+    <bpmn:messageFlow id="Message_invoice_pdf_handoff" name="Invoice PDF to configured bot mailbox" sourceRef="Task_email_invoice_pdf" targetRef="Participant_downstream_invoice_processing" />
   </bpmn:collaboration>
   <bpmn:process id="Process_municipal_invoice_download" isExecutable="false">
     <bpmn:laneSet id="LaneSet_current_process">
       <bpmn:lane id="Lane_automation" name="Automation runtime">
-        <bpmn:flowNodeRef>Start_nightly_schedule</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_validate_database</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_database_valid</bpmn:flowNodeRef><bpmn:flowNodeRef>End_database_failure</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_load_work_checkpoint</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_select_next_work</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_work_remaining</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_compare_invoice_date</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_new_invoice</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_record_no_new_invoice</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_generate_daily_report</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_email_daily_report</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_report_email_sent</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_update_checkpoint</bpmn:flowNodeRef><bpmn:flowNodeRef>End_report_delivered</bpmn:flowNodeRef><bpmn:flowNodeRef>End_report_email_failure</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Start_nightly_schedule</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_validate_database</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_database_valid</bpmn:flowNodeRef><bpmn:flowNodeRef>End_database_failure</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_load_work_checkpoint</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_select_next_work</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_work_remaining</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_compare_invoice_date</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_new_invoice</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_record_no_new_invoice</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_email_invoice_pdf</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_generate_daily_report</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_email_daily_report</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_report_email_sent</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_update_checkpoint</bpmn:flowNodeRef><bpmn:flowNodeRef>End_report_delivered</bpmn:flowNodeRef><bpmn:flowNodeRef>End_report_email_failure</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Lane_municipal_portals" name="Municipal portals">
         <bpmn:flowNodeRef>Task_login_search_account</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_login_successful</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_retry_portal_login</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_retry_login_successful</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_account_found</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_select_new_invoice</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_download_invoice</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_download_successful</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_retry_invoice_retrieval</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_retry_retrieval_successful</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_record_portal_failure</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_record_not_downloaded</bpmn:flowNodeRef>
@@ -158,7 +160,8 @@ At 22:00 Africa/Johannesburg, the scheduled run validates its database connectio
     <bpmn:exclusiveGateway id="Gateway_download_successful" name="Invoice retrieval successful?"><bpmn:incoming>Flow_download_check</bpmn:incoming><bpmn:outgoing>Flow_download_success</bpmn:outgoing><bpmn:outgoing>Flow_download_failure_retry</bpmn:outgoing></bpmn:exclusiveGateway>
     <bpmn:serviceTask id="Task_retry_invoice_retrieval" name="Retry portal invoice retrieval once"><bpmn:incoming>Flow_download_failure_retry</bpmn:incoming><bpmn:outgoing>Flow_retry_retrieval_result</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Gateway_retry_retrieval_successful" name="Retry retrieval successful?"><bpmn:incoming>Flow_retry_retrieval_result</bpmn:incoming><bpmn:outgoing>Flow_retry_retrieval_success</bpmn:outgoing><bpmn:outgoing>Flow_retry_retrieval_failure</bpmn:outgoing></bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="Task_log_successful_invoice" name="Log successful invoice download"><bpmn:incoming>Flow_download_success</bpmn:incoming><bpmn:incoming>Flow_retry_retrieval_success</bpmn:incoming><bpmn:outgoing>Flow_download_next</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_log_successful_invoice" name="Log successful invoice download"><bpmn:incoming>Flow_download_success</bpmn:incoming><bpmn:incoming>Flow_retry_retrieval_success</bpmn:incoming><bpmn:outgoing>Flow_log_to_invoice_email</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:sendTask id="Task_email_invoice_pdf" name="Email invoice PDF to bot mailbox"><bpmn:incoming>Flow_log_to_invoice_email</bpmn:incoming><bpmn:outgoing>Flow_download_next</bpmn:outgoing></bpmn:sendTask>
     <bpmn:serviceTask id="Task_generate_daily_report" name="Generate daily invoice report"><bpmn:incoming>Flow_work_remaining_no</bpmn:incoming><bpmn:outgoing>Flow_report_email</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="Task_email_daily_report" name="Email daily invoice report"><bpmn:incoming>Flow_report_email</bpmn:incoming><bpmn:outgoing>Flow_report_email_check</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Gateway_report_email_sent" name="Daily report email sent?"><bpmn:incoming>Flow_report_email_check</bpmn:incoming><bpmn:outgoing>Flow_report_email_success</bpmn:outgoing><bpmn:outgoing>Flow_report_email_failure</bpmn:outgoing></bpmn:exclusiveGateway>
@@ -194,7 +197,8 @@ At 22:00 Africa/Johannesburg, the scheduled run validates its database connectio
     <bpmn:sequenceFlow id="Flow_retry_retrieval_result" sourceRef="Task_retry_invoice_retrieval" targetRef="Gateway_retry_retrieval_successful" />
     <bpmn:sequenceFlow id="Flow_retry_retrieval_success" sourceRef="Gateway_retry_retrieval_successful" targetRef="Task_log_successful_invoice"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">successful</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_retry_retrieval_failure" sourceRef="Gateway_retry_retrieval_successful" targetRef="Task_record_portal_failure"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">failed</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_download_next" sourceRef="Task_log_successful_invoice" targetRef="Task_select_next_work" />
+    <bpmn:sequenceFlow id="Flow_log_to_invoice_email" sourceRef="Task_log_successful_invoice" targetRef="Task_email_invoice_pdf" />
+    <bpmn:sequenceFlow id="Flow_download_next" sourceRef="Task_email_invoice_pdf" targetRef="Task_select_next_work" />
     <bpmn:sequenceFlow id="Flow_report_email" sourceRef="Task_generate_daily_report" targetRef="Task_email_daily_report" />
     <bpmn:sequenceFlow id="Flow_report_email_check" sourceRef="Task_email_daily_report" targetRef="Gateway_report_email_sent" />
     <bpmn:sequenceFlow id="Flow_report_email_success" sourceRef="Gateway_report_email_sent" targetRef="Task_update_checkpoint"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">sent</bpmn:conditionExpression></bpmn:sequenceFlow>
@@ -204,13 +208,13 @@ At 22:00 Africa/Johannesburg, the scheduled run validates its database connectio
 </bpmn:definitions>
 ```
 
-*Figure 1: Current BPMN process model rendered from the approved current-process source.*
+*Figure 1: Current BPMN process model showing the invoice email handoff and the separate daily report.*
 
 [Open AS-IS diagram](delegate:open-diagram?which=as-is&anchor=current-state)
 
 [Refine section](delegate:refine-section?section=current-state)
 
-<!-- pdd:section id=target-state sources=to-be/overview.md,to-be/process.bpmn,to-be/bpmn-details.md,to-be/transformation-decisions.md,to-be/participants-and-lanes.md,to-be/events-and-triggers.md,to-be/activities.md,to-be/gateways-and-routes.md,to-be/message-and-timer-flows.md,to-be/data-objects.md,to-be/transaction-state-model.md,to-be/exception-handling.md,to-be/allocation-handoff.md,to-be/benefits.md,queries/open-questions.md,as-is/business-rules.md reproj=g14 -->
+<!-- pdd:section id=target-state sources=to-be/overview.md,to-be/process.bpmn,to-be/bpmn-details.md,to-be/transformation-decisions.md,to-be/participants-and-lanes.md,to-be/events-and-triggers.md,to-be/activities.md,to-be/gateways-and-routes.md,to-be/message-and-timer-flows.md,to-be/data-objects.md,to-be/transaction-state-model.md,to-be/exception-handling.md,to-be/allocation-handoff.md,to-be/benefits.md,queries/open-questions.md,as-is/business-rules.md reproj=g15 -->
 # 4. Future State
 
 The expanded collection process reads account numbers from the municipality master workbook, logs into each configured portal, and collects newly available invoices. It checks the SQL Server register and stores valid invoice PDFs in the restricted SharePoint library. The required same-account, same-month check flags every invoice in the group even when amounts differ. McDonald’s Rentals reviews the flags separately; AP delivery and normal checkpoint advancement do not wait for validation (BR-015). The embedded process diagram does not yet show this review. It emails the saved invoice through Microsoft 365 Graph API to the dedicated AP mailbox and tracks delivery separately; a separate bot monitors the mailbox and picks up the invoice. The process continues through accounts, sends Finance a separate run summary, and tracks the SAP allocation handoff independently; SAP work does not gate collection completion. The five current portals remain the baseline, and the additional portals are enabled together only after full-group UAT.
@@ -408,7 +412,7 @@ In the adjacent SAP process, the vendor-master lookup currently determines CC/GL
 | Persistent portal failure | One retry, then record failure and continue. | Retain and formalize one retry, failure reason, Operations/Support notification, checkpoint retention, and continuation. | Improves visibility while isolating portal failures. |
 | Collection completion and checkpoint | Current checkpoint behavior is incompletely specified. | Mark collection complete and advance the applicable checkpoint when the correct PDF is saved and linked; track AP delivery separately, and keep SAP allocation non-gating. | Separates completed collection from delivery follow-up and downstream allocation. |
 | Run outcomes | Daily report exists; failure-state detail is limited. | Continue where possible and end complete or partial based on recorded failures. | Makes partial completion explicit. |
-| Downstream work | Current evidence mentions invoice email and AP activity, but does not establish their detailed current-state boundary. | The collection bot emails each saved invoice to the dedicated AP mailbox and tracks delivery separately; a separate bot picks it up. Finance gets a separate summary; SAP allocation remains non-gating. | Includes automated AP delivery while leaving mailbox processing and SAP allocation as downstream dependencies. |
+| Invoice email and downstream work | The nightly bot downloads and emails new invoice PDFs to the configured bot mailbox. A separate process takes over after the email handoff; SAP capture and CC/GL allocation are outside the run. | The collection bot emails each saved invoice to the dedicated AP mailbox and tracks delivery separately; a separate bot picks it up. Finance gets a separate summary; SAP allocation remains non-gating. | Retains the invoice email handoff and makes delivery status separately traceable without bringing downstream processing into collection. |
 
 The portal-specific implementation, data contracts, and operational thresholds must be finalized before build; the document records them as open items rather than assuming a design.
 
@@ -418,7 +422,7 @@ The process model includes one collection start, three collection lanes, account
 
 [Refine section](delegate:refine-section?section=target-state)
 
-<!-- pdd:section id=business-rules sources=as-is/business-rules.md,as-is/scheduling-and-triggers.md,as-is/exception-handling.md,queries/open-questions.md,to-be/business-rules.md,to-be/allocation-handoff.md reproj=g6 -->
+<!-- pdd:section id=business-rules sources=as-is/business-rules.md,as-is/scheduling-and-triggers.md,as-is/exception-handling.md,queries/open-questions.md,to-be/business-rules.md,to-be/allocation-handoff.md reproj=g7 -->
 # 5. Business Rules
 
 Five portals are already live. New portals join after group UAT. The rules below distinguish current behavior from requirements for the expanded process.
@@ -436,7 +440,7 @@ Five portals are already live. New portals join after group UAT. The rules below
 | BR-007 | The current daily report distinguishes downloaded and not-downloaded accounts for the execution date; future report detail remains open. |
 | BR-008 | Use the term invoice consistently for each retrieved municipal invoice in process requirements, reports, and operating records. |
 | BR-009 | In the separate SAP workflow, a vendor-master CC/GL mismatch creates a Rentals Action Center task. After submission, email Rental Team Lead Rita Sewraj to update the vendor master with the vendor number, selected cost centre, and municipal account number. |
-| BR-010 | Collection is complete when the correct invoice PDF is saved and linked to its register entry. AP email delivery is part of collection and tracked separately; downstream mailbox pickup and SAP allocation do not gate the collection checkpoint. |
+| BR-010 | **Current:** The nightly bot downloads and emails invoice PDFs to the configured bot mailbox. A separate process takes over after that email; SAP allocation is not a prerequisite to sending it. Evidence: user confirmation, 9 December 2026; mailbox delivery is corroborated by UAT test TC010 (see [Current Business Rules — BR-010](../wiki/as-is/business-rules.md#current-business-rules)). **CR057 design:** Collection is complete when the correct PDF is saved and linked to its register entry. AP delivery is tracked separately; downstream mailbox pickup and SAP allocation do not gate the collection checkpoint. |
 | BR-011 | Allow up to 60 seconds for each portal action; if it fails, wait 60 seconds and retry once. On repeat failure, record an application exception and its reason, notify FIRtech Support Desk, retain the applicable checkpoint, and continue where possible. Source: user clarification in §11. |
 | BR-012 | When no new invoice is available, record the no-invoice outcome, leave the checkpoint unchanged, and continue to the next portal. |
 | BR-013 | When a confirmed duplicate is recorded and linked to its existing file, do not store or forward it again; continue processing the next account. |
@@ -666,10 +670,10 @@ McDonald’s Rentals reviews all flagged invoices. The bot does not wait for val
 
 [Refine section](delegate:refine-section?section=exceptions)
 
-<!-- pdd:section id=compliance sources=as-is/compliance.md,as-is/business-rules.md,to-be/business-rules.md,queries/open-questions.md reproj=g1 -->
+<!-- pdd:section id=compliance sources=as-is/compliance.md,as-is/business-rules.md,to-be/business-rules.md,queries/open-questions.md reproj=g2 -->
 # 9. Compliance and Regulatory
 
-Available requirements call for centralized logging and monitoring; UAT evidence confirms successful-download database records and daily outcome reporting. No specific regulatory framework, retention period, privacy classification, or access policy is stated in the available evidence.
+Available requirements call for centralized logging and monitoring; UAT includes successful-download database records, invoice email delivery, and daily outcome reporting. No specific regulatory framework, retention period, privacy classification, or access policy is stated in the available evidence.
 
 ## 9.1 Compliance Traceability Matrix
 
@@ -687,7 +691,7 @@ Available requirements call for centralized logging and monitoring; UAT evidence
 | BR-007 | Current daily-report activity | Daily report differentiating downloaded and not-downloaded accounts; exact future contents are open. |
 | BR-008 | Customer-facing terminology across requirements, reports, and operating records | Use of the term invoice in process requirements, reports, and operating records. |
 | BR-009 | Separate SAP allocation workflow after a vendor-master CC/GL mismatch | The adjacent vendor-master lookup raises a business exception today; future evidence includes the Rentals Action Center selection and Rental Team Lead update request. |
-| BR-010 | Collection completion and AP delivery boundary | Record the correct invoice saved and linked as collection complete; track AP delivery separately, while mailbox pickup and SAP allocation remain non-gating. |
+| BR-010 | Current invoice email handoff; future collection completion and delivery tracking | UAT test TC010 corroborates delivery to the configured bot mailbox; the user confirmed on 9 December 2026 that the nightly run sends the email before downstream processing begins. For CR057, record the saved-and-linked PDF and track AP delivery separately. |
 | BR-011 | Portal availability and one-retry route | Record attempt outcome and persistent failure reason, notify Automation Support, retain the checkpoint, and continue to the next account. |
 | BR-012 | No-new-invoice gateway | No-invoice outcome and unchanged checkpoint record. |
 | BR-013 | Confirmed duplicate outcome | Duplicate result linked to the existing file; no duplicate storage or email forwarding. |
@@ -738,10 +742,10 @@ Production baselines and target thresholds have not been supplied. The measures 
 
 [Refine section](delegate:refine-section?section=kpis)
 
-<!-- pdd:section id=assumptions-risks sources=queries/,as-is/scope.md,as-is/scheduling-and-triggers.md,as-is/exception-handling.md,as-is/data-inputs-outputs.md,to-be/allocation-handoff.md reproj=g5 -->
+<!-- pdd:section id=assumptions-risks sources=queries/,as-is/scope.md,as-is/scheduling-and-triggers.md,as-is/exception-handling.md,as-is/data-inputs-outputs.md,to-be/allocation-handoff.md reproj=g6 -->
 # 11. Assumptions, Constraints, Dependencies and Risks
 
-The portal scope, run schedule, retry policy, Finance recipients and go-live collection boundary are recorded. McDonald’s Rentals owns possible-duplicate review; validation does not hold AP delivery or checkpoint advancement (§8.3). The remaining configuration, access and UAT needs are implementation and release actions, not requests to reconfirm the process.
+The portal scope, run schedule, retry policy, Finance recipients and go-live collection boundary are recorded. In the current process, the nightly run downloads and emails the PDFs; downstream processing starts after that handoff. In the CR057 design, McDonald’s Rentals owns possible-duplicate review; validation does not hold AP delivery or checkpoint advancement (§8.3). The remaining configuration, access and UAT needs are implementation and release actions, not requests to reconfirm the current handoff.
 
 ## 11.1 Assumptions
 
@@ -823,10 +827,10 @@ The terms below distinguish portal retrieval from downstream invoice processing 
 
 [Refine section](delegate:refine-section?section=glossary)
 
-<!-- pdd:section id=next-steps sources=queries/open-questions.md,as-is/business-rules.md reproj=g3 -->
+<!-- pdd:section id=next-steps sources=queries/open-questions.md,as-is/business-rules.md reproj=g4 -->
 # 13. Next Steps
 
-The supplied answers on live portal scope, schedule, retry, Finance recipients and go-live collection are recorded; they do not need to be answered again. The five production portals remain live. Keep the additions separate until group UAT is complete, and use the municipality master files for portal and account configuration.
+The current-process baseline covers the five live portals, including download and email of invoices by the nightly run and the separate process that takes over after the email handoff. The supplied answers on schedule, retry, Finance recipients, and go-live collection are recorded. For CR057, keep the additions separate until group UAT is complete and use the municipality master files for portal and account configuration.
 
 | Area | Remaining decision or action |
 |---|---|
@@ -836,17 +840,17 @@ The supplied answers on live portal scope, schedule, retry, Finance recipients a
 
 [Refine section](delegate:refine-section?section=next-steps)
 
-<!-- pdd:section id=appendix-a sources=derived reproj=g0 -->
+<!-- pdd:section id=appendix-a sources=derived reproj=g1 -->
 # Appendix A: Process Map and Diagrams
 
-The confirmed BPMN future process model is embedded in Section 4.1 and is the future process model of record. The current-process model is embedded in Section 3.4.
+Section 3.4 shows today's five-portal process, including the invoice email handoff to the separate downstream process. Section 4.1 shows the CR057 design.
 
 - Future process model: BPMN 2.0 source `to-be/process.bpmn`, embedded in Section 4.1.
-- Current process model: approved current BPMN source `as-is/process.bpmn`, embedded in Section 3.4.
+- Current process model: BPMN 2.0 source `as-is/process.bpmn`, embedded in Section 3.4.
 
 <!-- doc:placeholder kind="integration-diagram" -->
 > [!NOTE]
 > **Integration Diagram Placeholder**
-> Add an integration sequence diagram showing the confirmed interactions between nightly orchestration, municipal portals, checkpoint and run-log persistence, report/email services, and the non-gating invoice handoff to adjacent SAP processing after interface owners and delivery contracts are confirmed.
+> After interface owners and delivery contracts are confirmed, add a sequence diagram showing nightly orchestration, municipal portals, checkpoint and run-log persistence, invoice email and the separate Finance report, and the non-gating SAP handoff in the CR057 design.
 
 [Refine section](delegate:refine-section?section=appendix-a)
