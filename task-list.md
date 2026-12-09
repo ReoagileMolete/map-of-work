@@ -259,44 +259,44 @@ updatedAt: 2026-11-20T10:57:54.543+02:00
 description: |
   Capture the current trigger, flow, outcome, and scope boundary.
 answer: |
-  Nightly 22:00 checks five live portals, retrieves invoices, and reports outcomes; SAP capture, CC/GL allocation, and AP email are adjacent; 14 are CR scope.
+  Five portals are live; additional master-list entries are expansion scope. The nightly process checks invoices and records outcomes.
 provenance: |
-  wiki/as-is/overview.md; wiki/as-is/scope.md; wiki/as-is/scheduling-and-triggers.md; wiki/as-is/exception-handling.md; wiki/as-is/business-rules.md; wiki/as-is/steps/03-search-account.md; wiki/as-is/steps/05-download-statement.md; wiki/as-is/portal-inventory.md; wiki/queries/open-questions.md
+  wiki/as-is/overview.md; wiki/as-is/scope.md; wiki/as-is/scheduling-and-triggers.md; wiki/as-is/exception-handling.md
 updatedBy: Cartographer
-updatedAt: 2026-11-23T14:32:44.172+02:00
+updatedAt: 2026-12-09T13:51:00.790+02:00
 ```
 
 ```task-record chk_systems_data_59b2e0
 description: |
   Identify systems and business artifacts observed in the current process.
 answer: |
-  Current systems include five live portals, QA SQL Server, bot mailbox, invoice PDFs, StatementSummary, Excel report, and SAP vendor master for CC/GL lookup.
+  Municipality master Excel files hold portal passwords; staff use individual profiles; report goes to Rita Sewraj and FIRtech Support Desk.
 provenance: |
-  wiki/entities/applications/; wiki/as-is/portal-inventory.md; wiki/as-is/overview.md; wiki/as-is/data-inputs-outputs.md; wiki/as-is/steps/
+  wiki/as-is/data-inputs-outputs.md; wiki/as-is/scope.md; CR057 Cartographer Answers.xlsx
 updatedBy: Cartographer
-updatedAt: 2026-11-23T11:46:06.645+02:00
+updatedAt: 2026-12-09T13:51:00.790+02:00
 ```
 
 ```task-record chk_compliance_policy_559e9c
 description: |
   Capture current compliance, privacy, credential, logging, and audit obligations.
 answer: |
-  Central logging and download reporting are evidenced; retention, privacy, credential, and access controls need confirmation.
+  FIRtech Support Desk supports portal access; staff log in under their own profiles; failures become business exceptions with reasons.
 provenance: |
-  wiki/as-is/compliance.md; wiki/queries/open-questions.md
-updatedBy: Reoagile Molete
-updatedAt: 2026-11-20T10:57:37.253+02:00
+  wiki/as-is/overview.md; wiki/as-is/exception-handling.md; CR057 Cartographer Answers.xlsx
+updatedBy: Cartographer
+updatedAt: 2026-12-09T13:51:00.790+02:00
 ```
 
 ```task-record chk_metrics_mining_4a68c7
 description: |
   Capture current volume, timing, backlog, and performance signals.
 answer: |
-  UAT passed TC001-TC012; production volume, timing, backlog, peaks, and SLA are not stated.
+  About 200 typical accounts; peak about 50 (units unclear); about five minutes per portal; no fixed completion deadline.
 provenance: |
-  wiki/as-is/metrics.md
-updatedBy: Reoagile Molete
-updatedAt: 2026-11-20T10:58:30.538+02:00
+  wiki/as-is/metrics.md; CR057 Cartographer Answers.xlsx
+updatedBy: Cartographer
+updatedAt: 2026-12-09T13:51:00.790+02:00
 ```
 
 ```task-record chk_pain_points_418631

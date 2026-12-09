@@ -1,8 +1,8 @@
 ---
 friendly_name: Current process overview
 generated:
-  by: business-analysis/1.7.0
-  at: 2026-11-23T10:28:46Z
+  by: business-analysis/1.13.81
+  at: 2026-12-09T11:37:56Z
 verified:
   - by: human:reoagile@firtech.co.za
     at: 2026-11-20T12:56:03Z
@@ -17,7 +17,7 @@ sources:
 
 ## Purpose and outcome
 
-The nightly process checks five live municipal customer portals for new invoices for McDonald’s South Africa locations. Every night at 22:00 Africa/Johannesburg time, it identifies invoices uploaded since the applicable prior checkpoint and retrieves newly available invoices; successful downloads are logged, and a daily Excel report shows the processing outcome. SAP invoice capture, cost-centre/GL allocation, and AP email are an adjacent process, not part of the nightly portal-check process; AP email is sent only after a person manually inputs the CC and GL allocation. The other 14 portals in the 19-portal inventory are the new automation scope for CR057, not part of the current process.
+The nightly process checks the five live municipal customer portals for new invoices for McDonald’s South Africa locations. It logs into each portal, checks for invoices since the applicable prior checkpoint, retrieves available invoices, records outcomes, and produces a daily Finance summary. Portal passwords are held in the municipality master Excel file; this process document does not reproduce passwords or detailed login/search instructions. FIRtech Support Desk supports portal access; each staff member uses their own profile and the portal audit trail records the individual name. When an invoice is available, the bot retrieves it; a run may also find no new invoices. Five portals are already live, and the additional portals in the supplied inventory are expansion scope, not current live behavior. SAP allocation remains a separate downstream process.
 
 ## Current scope
 

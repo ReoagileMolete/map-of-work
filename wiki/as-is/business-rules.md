@@ -1,8 +1,8 @@
 ---
 friendly_name: Current business rules
 generated:
-  by: business-analysis/1.7.0
-  at: 2026-11-23T12:33:37Z
+  by: business-analysis/1.13.81
+  at: 2026-12-09T11:37:56Z
 verified:
   - by: human:reoagile@firtech.co.za
     at: 2026-11-20T12:56:03Z
@@ -15,8 +15,8 @@ sources:
 
 | Rule ID | Description |
 |---|---|
-| BR-001 | The process starts every night at 22:00 Africa/Johannesburg time. |
-| BR-002 | The five existing production-live municipal portals are checked sequentially; the other 14 in the inventory are the new CR057 automation scope. |
+| BR-001 | The process starts nightly at 22:00 Africa/Johannesburg time. No fixed completion deadline is established; future calendar-day/holiday scheduling remains an operating setting to confirm. |
+| BR-002 | The five existing production-live municipal portals are checked sequentially; additional portals in the municipality inventory are new expansion scope, not current live behavior. |
 | BR-003 | The invoice date is compared with the previous successful login/checkpoint to identify newly uploaded invoices. |
 | BR-004 | Newly available invoices are downloaded for the configured accounts. |
 | BR-005 | Johannesburg account searches use Account Number and PIN according to the UAT evidence. |
