@@ -2,7 +2,7 @@
 friendly_name: Current business rules
 generated:
   by: business-analysis/1.13.81
-  at: 2026-12-09T12:18:58Z
+  at: 2026-12-09T12:45:10Z
 verified:
   - by: human:reoagile@firtech.co.za
     at: 2026-11-20T12:56:03Z
@@ -25,4 +25,4 @@ sources:
 | BR-008 | Refer to each retrieved municipal invoice as an invoice in process requirements, reports, and operating records. |
 | BR-009 | In the adjacent SAP invoice-capture process, cost-centre and GL account allocation is looked up in the SAP vendor master; if no match is found, a business exception is raised. |
 | BR-010 | The nightly portal process checks for new invoices independently; AP email is sent in the adjacent process only after a person manually inputs the cost-centre and GL allocation. |
-| BR-011 | If two invoices are found for the same account number in the same month, flag both as possible duplicates for review regardless of amount; do not assume an account has only one invoice per month. Evidence: user-stated, 2026-12-09. |
+| BR-011 | Flag all invoices for the same municipal account and month as possible duplicates regardless of amount, including invoices collected on earlier runs. McDonald’s Rentals reviews them; AP delivery and normal checkpoint advancement continue without waiting. An earlier invoice already sent is flagged without resending it solely because of the flag. Evidence: user decision, 2026-12-09; this is a requirement, not a deployment claim. |
