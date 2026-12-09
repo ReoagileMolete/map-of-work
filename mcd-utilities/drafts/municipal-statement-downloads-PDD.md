@@ -207,10 +207,10 @@ At 22:00 Africa/Johannesburg, the scheduled run validates its database connectio
 
 [Refine section](delegate:refine-section?section=current-state)
 
-<!-- pdd:section id=target-state sources=to-be/overview.md,to-be/process.bpmn,to-be/bpmn-details.md,to-be/transformation-decisions.md,to-be/participants-and-lanes.md,to-be/events-and-triggers.md,to-be/activities.md,to-be/gateways-and-routes.md,to-be/message-and-timer-flows.md,to-be/data-objects.md,to-be/transaction-state-model.md,to-be/exception-handling.md,to-be/allocation-handoff.md,to-be/benefits.md,queries/open-questions.md reproj=g13 -->
+<!-- pdd:section id=target-state sources=to-be/overview.md,to-be/process.bpmn,to-be/bpmn-details.md,to-be/transformation-decisions.md,to-be/participants-and-lanes.md,to-be/events-and-triggers.md,to-be/activities.md,to-be/gateways-and-routes.md,to-be/message-and-timer-flows.md,to-be/data-objects.md,to-be/transaction-state-model.md,to-be/exception-handling.md,to-be/allocation-handoff.md,to-be/benefits.md,queries/open-questions.md,as-is/business-rules.md reproj=g14 -->
 # 4. Future State
 
-The expanded collection process reads account numbers from the municipality master workbook, logs into each configured portal, and collects newly available invoices. It checks the SQL Server register and stores valid invoice PDFs in the restricted SharePoint library. The required same-account, same-month review check flags every invoice in the group even when amounts differ. This requirement is specified in BR-015; the embedded process diagram does not yet show the review branch because its owner and effect on AP delivery and checkpoint advancement are open. It emails the saved invoice through Microsoft 365 Graph API to the dedicated AP mailbox and tracks delivery separately; a separate bot monitors the mailbox and picks up the invoice. The process continues through accounts, sends Finance a separate run summary, and tracks the SAP allocation handoff independently; SAP work does not gate collection completion. The five current portals remain the baseline, and the additional portals are enabled together only after full-group UAT.
+The expanded collection process reads account numbers from the municipality master workbook, logs into each configured portal, and collects newly available invoices. It checks the SQL Server register and stores valid invoice PDFs in the restricted SharePoint library. The required same-account, same-month check flags every invoice in the group even when amounts differ. McDonald’s Rentals reviews the flags separately; AP delivery and normal checkpoint advancement do not wait for validation (BR-015). The embedded process diagram does not yet show this review. It emails the saved invoice through Microsoft 365 Graph API to the dedicated AP mailbox and tracks delivery separately; a separate bot monitors the mailbox and picks up the invoice. The process continues through accounts, sends Finance a separate run summary, and tracks the SAP allocation handoff independently; SAP work does not gate collection completion. The five current portals remain the baseline, and the additional portals are enabled together only after full-group UAT.
 
 ## 4.1 Vision
 
@@ -415,7 +415,7 @@ The process model includes one collection start, three collection lanes, account
 
 [Refine section](delegate:refine-section?section=target-state)
 
-<!-- pdd:section id=business-rules sources=as-is/business-rules.md,as-is/scheduling-and-triggers.md,as-is/exception-handling.md,queries/open-questions.md,to-be/business-rules.md,to-be/allocation-handoff.md reproj=g5 -->
+<!-- pdd:section id=business-rules sources=as-is/business-rules.md,as-is/scheduling-and-triggers.md,as-is/exception-handling.md,queries/open-questions.md,to-be/business-rules.md,to-be/allocation-handoff.md reproj=g6 -->
 # 5. Business Rules
 
 Five portals are already live. New portals join after group UAT. The rules below distinguish current behavior from requirements for the expanded process.
@@ -438,7 +438,7 @@ Five portals are already live. New portals join after group UAT. The rules below
 | BR-012 | When no new invoice is available, record the no-invoice outcome, leave the checkpoint unchanged, and continue to the next portal. |
 | BR-013 | When a confirmed duplicate is recorded and linked to its existing file, do not store or forward it again; continue processing the next account. |
 | BR-014 | If database or daily-report work fails, record the failure, continue where possible, and finish with a partial outcome; database unavailability uses run-log fallback and retains the affected checkpoint. |
-| BR-015 | Flag every invoice for the same municipal account number and month as a possible duplicate for review, even if the amounts differ. Do not assume one invoice per account per month. The flag does not confirm an exact duplicate. Evidence: user-stated requirement following a municipal billing incident; see `queries/open-questions.md`. |
+| BR-015 | Flag every invoice for the same municipal account number and month as a possible duplicate for review, even if the amounts differ. Do not assume one invoice per account per month. The flag does not confirm an exact duplicate. McDonald’s Rentals reviews the flags without holding normal AP delivery or checkpoint advancement. Flag an already-sent invoice in the register without resending it solely because of the flag. Evidence: user decision, 9 December 2026; see `as-is/business-rules.md` (BR-011). |
 
 [Refine section](delegate:refine-section?section=business-rules)
 
@@ -624,7 +624,7 @@ This RACI reflects the user-confirmed ownership assignments. The AP mailbox-moni
 
 [Refine section](delegate:refine-section?section=raci)
 
-<!-- pdd:section id=exceptions sources=as-is/exception-handling.md,queries/open-questions.md,to-be/exception-handling.md reproj=g3 -->
+<!-- pdd:section id=exceptions sources=as-is/exception-handling.md,queries/open-questions.md,to-be/exception-handling.md reproj=g4 -->
 # 8. Exceptions and Error Handling
 
 The collection process has confirmed retry, duplicate, and email-delivery outcomes; SAP allocation and mailbox pickup remain separate downstream work. Some portal-specific file-validation rules, retry timing, and database recovery details remain open.
@@ -639,7 +639,7 @@ The collection process has confirmed retry, duplicate, and email-delivery outcom
 | Invoice retrieval failure | Invoice download does not succeed. | Existing operation retries retrieval once; persistent-failure specifics are limited in current evidence. | Retry once; record persistent failure, notify Automation Support, retain the applicable checkpoint, and continue. |
 | No new invoice | Search finds no invoice for the request. | Record a no-new-invoice/not-downloaded outcome. | Record the outcome, leave the checkpoint unchanged, and continue. |
 | Confirmed exact duplicate | Register and file comparison identify the same previously collected PDF. | Current automated duplicate behavior is not established. | Link to the existing file; do not store or email an exact repeat again. Do not use this disposition for possible duplicates. |
-| Possible duplicate invoices | Two or more invoices share the same municipal account number and month, even if their amounts differ. | A municipality issued two invoices for one account in the same month; automated flagging is not evidenced. | Flag every invoice in the group for review, including a previously collected invoice if a second one arrives later. Do not automatically discard an invoice based on the flag. |
+| Possible duplicate invoices | Two or more invoices share the same municipal account number and month, even if their amounts differ. | A municipality issued two invoices for one account in the same month; automated flagging is not evidenced. | Flag every invoice for McDonald’s Rentals, including an earlier invoice if another arrives later. Continue normal AP delivery and checkpoint advancement without waiting. Do not discard an invoice or resend an already-sent invoice solely because of the flag. |
 | AP email delivery failure | The saved invoice email is not sent successfully. | Current delivery retry details are not established by available evidence. | Track delivery separately and retry an outstanding delivery from the saved invoice; do not repeat delivery already recorded as sent. |
 | Database/checkpoint failure | The register or checkpoint cannot be read or updated. | Connection is validated; recovery details are open. | Record failure where possible, retain the affected checkpoint, continue where possible, and finish with a partial outcome. |
 | Finance summary failure | The post-run summary cannot be generated or delivered. | Current handling is not established by available evidence. | Record the reporting failure and finish with a partial outcome; retry policy remains open. |
@@ -659,9 +659,7 @@ The collection process has confirmed retry, duplicate, and email-delivery outcom
 
 ## 8.3 HITL and Action Center Task Form Specifications
 
-The required duplicate check flags all matching invoices for human review. The flag alone is not an approval decision. The Rentals Action Center task for CC/GL selection belongs to the separate downstream SAP process.
-
-==TBD: Name the possible-duplicate reviewer and confirm how AP delivery and checkpoint advancement work while review is pending.==
+McDonald’s Rentals reviews all flagged invoices. The bot does not wait for validation: normal AP delivery and checkpoint advancement continue, subject to the existing collection and exception rules. If an earlier invoice has already been sent, flag it in the register without resending it solely because of the flag. This review is separate from the downstream Rentals Action Center task for CC/GL selection.
 
 [Refine section](delegate:refine-section?section=exceptions)
 
@@ -701,7 +699,7 @@ Current evidence includes a successful-download record with Account Number, Muni
 
 [Refine section](delegate:refine-section?section=compliance)
 
-<!-- pdd:section id=kpis sources=to-be/benefits.md,to-be/kpis-and-monitoring.md,as-is/scheduling-and-triggers.md,as-is/exception-handling.md,queries/open-questions.md reproj=g3 -->
+<!-- pdd:section id=kpis sources=to-be/benefits.md,to-be/kpis-and-monitoring.md,as-is/scheduling-and-triggers.md,as-is/exception-handling.md,queries/open-questions.md reproj=g4 -->
 # 10. KPIs and Acceptance Criteria
 
 Production baselines and target thresholds have not been supplied. The measures below are candidates for the process owner to approve; the only numeric process limits stated as requirements are the single retry and full-group UAT release gate.
@@ -728,7 +726,7 @@ Production baselines and target thresholds have not been supplied. The measures 
 - A login/search failure and invoice retrieval failure each receive no more than one retry.
 - Persistent portal failure is recorded with a reason, triggers Operations/Support notification, retains that portal's checkpoint, and does not prevent processing the next portal.
 - A no-new-invoice result is recorded, does not advance the portal checkpoint, and continues to the next portal.
-- For invoices not flagged for review, saving and linking the correct invoice completes collection and advances the applicable portal checkpoint; AP email has its own status, and neither downstream mailbox pickup nor SAP allocation gates collection completion. Checkpoint and AP delivery handling for flagged invoices remain open.
+- Verify that saving and linking the correct invoice advances the applicable checkpoint and that AP delivery is tracked separately. Pending Rentals review does not block either action, and downstream mailbox pickup and SAP allocation do not gate collection completion. When a later invoice triggers a flag, verify that the earlier invoice is flagged without a second AP email for that already-sent invoice.
 - Database or daily-report failure is recorded; processing continues where possible and the run ends partial.
 - Verify that the run starts at 22:00 South Africa time every day, including weekends and public holidays. There is no fixed finish deadline.
 - Verify that a failed portal action has a 60-second timeout, followed by a 60-second wait and one retry. Verify the failure reason and Support notification if the retry fails.
@@ -737,10 +735,10 @@ Production baselines and target thresholds have not been supplied. The measures 
 
 [Refine section](delegate:refine-section?section=kpis)
 
-<!-- pdd:section id=assumptions-risks sources=queries/,as-is/scope.md,as-is/scheduling-and-triggers.md,as-is/exception-handling.md,as-is/data-inputs-outputs.md,to-be/allocation-handoff.md reproj=g4 -->
+<!-- pdd:section id=assumptions-risks sources=queries/,as-is/scope.md,as-is/scheduling-and-triggers.md,as-is/exception-handling.md,as-is/data-inputs-outputs.md,to-be/allocation-handoff.md reproj=g5 -->
 # 11. Assumptions, Constraints, Dependencies and Risks
 
-The portal scope, run schedule, retry policy, Finance recipients and go-live collection boundary are recorded. The outstanding business decision concerns ownership and disposition of possible-duplicate reviews (§8.3). The remaining configuration, access and UAT needs are implementation and release actions, not requests to reconfirm the process.
+The portal scope, run schedule, retry policy, Finance recipients and go-live collection boundary are recorded. McDonald’s Rentals owns possible-duplicate review; validation does not hold AP delivery or checkpoint advancement (§8.3). The remaining configuration, access and UAT needs are implementation and release actions, not requests to reconfirm the process.
 
 ## 11.1 Assumptions
 
@@ -822,14 +820,14 @@ The terms below distinguish portal retrieval from downstream invoice processing 
 
 [Refine section](delegate:refine-section?section=glossary)
 
-<!-- pdd:section id=next-steps sources=queries/open-questions.md reproj=g2 -->
+<!-- pdd:section id=next-steps sources=queries/open-questions.md,as-is/business-rules.md reproj=g3 -->
 # 13. Next Steps
 
 The supplied answers on live portal scope, schedule, retry, Finance recipients and go-live collection are recorded; they do not need to be answered again. The five production portals remain live. Keep the additions separate until group UAT is complete, and use the municipality master files for portal and account configuration.
 
 | Area | Remaining decision or action |
 |---|---|
-| Possible duplicate review | Name the reviewer and decide whether AP delivery and checkpoint advancement continue or wait while review is pending. Include the case where an earlier invoice was already sent to AP before another arrived. The rule to flag every invoice for the same account and month is already answered. |
+| Possible duplicate review | Include the Rentals review and non-blocking AP delivery and checkpoint behavior in UAT, including a later invoice that flags an already-sent invoice without resending it. |
 | Production setup | Confirm the SQL schema and fallback log, restricted SharePoint location and access, and AP mailbox permissions and delivery evidence. |
 | UAT | Rita Sewraj and Fundile Mgijima jointly approve group UAT for the additions. Include a same-account, same-month pair with different amounts and verify both are flagged. Retain the evidence and sign-off before enabling the additions. |
 
