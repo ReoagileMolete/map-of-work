@@ -28,16 +28,16 @@
         "to-be/design-decisions.md",
         "queries/open-questions.md"
       ],
-      "sourceHash": "ec7ea433",
+      "sourceHash": "f5e3f918",
       "sourceHashes": {
         "as-is/scope.md": "c43a38b2",
         "entities/applications/": "69c04c53",
         "to-be/overview.md": "62789a5c",
         "to-be/design-decisions.md": "735fe495",
-        "queries/open-questions.md": "ca1862ef"
+        "queries/open-questions.md": "25051cc8"
       },
-      "sectionReprojToken": "g4",
-      "state": "behind"
+      "sectionReprojToken": "g5",
+      "state": "synced"
     },
     "current-state": {
       "sources": [

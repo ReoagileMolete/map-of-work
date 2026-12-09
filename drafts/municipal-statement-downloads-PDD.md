@@ -23,10 +23,12 @@ The future design extends portal coverage and makes account-level collection, in
 
 [Refine section](delegate:refine-section?section=business-context)
 
-<!-- pdd:section id=scope sources=as-is/scope.md,entities/applications/,to-be/overview.md,to-be/design-decisions.md,queries/open-questions.md reproj=g4 -->
+<!-- pdd:section id=scope sources=as-is/scope.md,entities/applications/,to-be/overview.md,to-be/design-decisions.md,queries/open-questions.md reproj=g5 -->
 # 2. Scope
 
-This section defines the process identity, included and excluded work, and systems known from current evidence. The collection workflow includes automated invoice email delivery and a separate Finance summary; downstream AP mailbox monitoring/pickup and SAP processing remain external dependencies. SQL Server is the selected future register, and a restricted SharePoint document library is the selected PDF store; production paths, schema, and access groups remain open.
+**Current production scope.** The nightly run starts at 22:00 Africa/Johannesburg and checks five live portals: Johannesburg, Cape Town, eThekwini (Durban), Tshwane (Pretoria), and Ekurhuleni. It checks configured accounts for newly available invoices and reports the run outcomes.
+
+**CR057 scope.** The expansion adds 14 portals, bringing the target to 19. The 14 additions are not live and are to be enabled together only after full-group user acceptance testing (UAT). Per-portal access, search, and retrieval details remain implementation inputs, not evidence of production readiness.
 
 ## 2.1 Process Identity
 
@@ -41,16 +43,17 @@ This section defines the process identity, included and excluded work, and syste
 
 ## 2.2 Scope Boundaries
 
+For CR057, collection is complete once the correct invoice PDF is saved and its link is recorded in the register. Sending the saved invoice to the dedicated Accounts Payable (AP) mailbox is in scope, but its delivery status is tracked separately. The Finance run summary is a separate output. Neither downstream mailbox pickup nor SAP processing holds collection open.
+
 *Table 2. In-scope and out-of-scope boundaries*
 
 | In Scope | Out of Scope |
 |---|---|
-| Read the required account numbers from the workbook and check five current portals plus additional portals after group UAT | Portal onboarding and configuration approval |
-| Search each configured account, generate and download newly available invoices; retry a portal failure once, then continue | SAP invoice capture and posting |
-| Validate invoice identity and duplicates; prevent repeat storage and repeat email forwarding | CC/GL allocation, including the adjacent Action Center task and vendor-master update |
-| Save and link the correct PDF; record collection, delivery, and checkpoint details in the register | AP mailbox-monitoring bot implementation and downstream invoice processing |
-| Send each required invoice to the dedicated AP bot mailbox and a separate Finance run summary via Microsoft 365 Graph API; route technical-failure alerts | Payments and end-to-end accounts-payable processing |
-| Continue account processing and report outcomes, including persistent portal failures | — |
+| Read configured account numbers from the workbook as text and check the enabled municipal portals for newly available invoices. | Portal onboarding and configuration approval. These are release prerequisites, not steps in the nightly run. |
+| Search the configured account, generate and retrieve the invoice, and validate that the PDF matches the account and billing period. If a portal is unavailable, retry once; if it remains unavailable, record the reason and continue. | Using a Finance mailbox as an invoice intake channel. |
+| Check the register to avoid storing or forwarding an invoice again; save and link the correct PDF and record the collection outcome and checkpoint. | Downstream AP mailbox monitoring, invoice pickup, and processing by the separate bot. |
+| Email the correct saved invoice to the dedicated AP mailbox and track delivery separately from collection. Track the SAP handoff separately; it does not delay collection completion. | SAP invoice capture and posting; cost-centre and general-ledger (CC/GL) allocation, including the downstream Action Center task and vendor-master update. |
+| Send a separate post-run summary of collected and outstanding invoices to Finance and route technical failures to Automation Support. | Payments and the wider AP process. |
 
 ## 2.3 Systems and Applications
 
@@ -58,13 +61,13 @@ This section defines the process identity, included and excluded work, and syste
 
 | System | Role in Process | Access Type |
 |---|---|---|
-| **UiPath Studio / Orchestrator** | Develop and test the collection process; start the first test manually and schedule subsequent runs. | RPA / scheduled execution |
-| **Municipal customer portals** | Account search, invoice generation, and invoice retrieval across the enabled portal set. | Browser UI |
-| **Excel account workbook** | Provides required account numbers; preserve account numbers as text. | File / workbook |
-| **SQL Server register** | Stores collection, duplicate, delivery, and checkpoint records; production database/schema remain open. | Database access |
-| **Restricted SharePoint document library** | Stores original invoice PDFs and provides their file references. | Microsoft 365 Graph API; site/library path open |
-| **Microsoft 365 Graph API and dedicated AP mailbox** | Sends the saved invoice to the AP mailbox for a separate downstream bot. | Graph API; mailbox identity/permissions open |
-| **Microsoft 365 Graph API and Finance recipients** | Sends the separate collected/outstanding run summary. | Graph API; recipients are Rita Sewraj and FIRtech Support Desk; permissions remain open |
+| **UiPath Studio / Orchestrator** | Studio starts the first test manually; Orchestrator starts scheduled runs. | Manual test / scheduled RPA execution |
+| **Municipal customer portals** | Provide account search, invoice generation, and retrieval for the enabled municipalities. | Browser UI |
+| **Excel account workbook** | Supplies configured account numbers; read them as text to retain leading zeros. | File / workbook |
+| **SQL Server register** | Selected for collection, duplicate, delivery, and checkpoint records. | Database access; production instance and schema remain open |
+| **Restricted SharePoint document library** | Selected to store the original PDFs and provide their file references. | Microsoft 365 Graph API; production site, library and access groups remain open |
+| **Microsoft 365 Graph API and dedicated AP mailbox** | Sends the saved invoice to AP for pickup by the separate bot. | Graph API; production mailbox identity and permissions remain open |
+| **Microsoft 365 Graph API and Finance recipients** | Sends the separate run summary to Rita Sewraj and FIRtech Support Desk. | Graph API; production mail configuration and permissions remain open |
 
 [Refine section](delegate:refine-section?section=scope)
 
