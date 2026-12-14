@@ -18,7 +18,7 @@
         "queries/open-questions.md": "25051cc8"
       },
       "sectionReprojToken": "g6",
-      "state": "synced"
+      "state": "behind"
     },
     "scope": {
       "sources": [
@@ -37,7 +37,7 @@
         "queries/open-questions.md": "25051cc8"
       },
       "sectionReprojToken": "g6",
-      "state": "synced"
+      "state": "behind"
     },
     "current-state": {
       "sources": [
@@ -58,7 +58,7 @@
         "as-is/scheduling-and-triggers.md": "473bac98"
       },
       "sectionReprojToken": "g5",
-      "state": "synced"
+      "state": "behind"
     },
     "target-state": {
       "sources": [
@@ -99,7 +99,7 @@
         "as-is/business-rules.md": "e0f2af6c"
       },
       "sectionReprojToken": "g15",
-      "state": "synced"
+      "state": "behind"
     },
     "business-rules": {
       "sources": [
@@ -120,7 +120,7 @@
         "to-be/allocation-handoff.md": "cf6657ff"
       },
       "sectionReprojToken": "g7",
-      "state": "synced"
+      "state": "behind"
     },
     "data-model": {
       "sources": [
@@ -174,7 +174,7 @@
         "to-be/exception-handling.md": "612cedb6"
       },
       "sectionReprojToken": "g4",
-      "state": "synced"
+      "state": "behind"
     },
     "compliance": {
       "sources": [
@@ -191,7 +191,7 @@
         "queries/open-questions.md": "25051cc8"
       },
       "sectionReprojToken": "g2",
-      "state": "synced"
+      "state": "behind"
     },
     "kpis": {
       "sources": [
@@ -210,7 +210,7 @@
         "queries/open-questions.md": "25051cc8"
       },
       "sectionReprojToken": "g4",
-      "state": "synced"
+      "state": "behind"
     },
     "assumptions-risks": {
       "sources": [
@@ -231,7 +231,7 @@
         "to-be/allocation-handoff.md": "cf6657ff"
       },
       "sectionReprojToken": "g6",
-      "state": "synced"
+      "state": "behind"
     },
     "glossary": {
       "sources": [
@@ -255,7 +255,7 @@
         "as-is/business-rules.md": "e0f2af6c"
       },
       "sectionReprojToken": "g4",
-      "state": "synced"
+      "state": "behind"
     },
     "appendix-a": {
       "sources": [
