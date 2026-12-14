@@ -1,0 +1,282 @@
+{
+  "review": "draft",
+  "sections": {
+    "business-context": {
+      "sources": [
+        "as-is/overview.md",
+        "as-is/pain-points.md",
+        "to-be/overview.md",
+        "to-be/benefits.md",
+        "queries/open-questions.md"
+      ],
+      "sourceHash": "a07db493",
+      "sourceHashes": {
+        "as-is/overview.md": "1b9e0641",
+        "as-is/pain-points.md": "4b4d170e",
+        "to-be/overview.md": "62789a5c",
+        "to-be/benefits.md": "c617945b",
+        "queries/open-questions.md": "25051cc8"
+      },
+      "sectionReprojToken": "g6",
+      "state": "synced"
+    },
+    "scope": {
+      "sources": [
+        "as-is/scope.md",
+        "entities/applications/",
+        "to-be/overview.md",
+        "to-be/design-decisions.md",
+        "queries/open-questions.md"
+      ],
+      "sourceHash": "8fb717b0",
+      "sourceHashes": {
+        "as-is/scope.md": "68ae3a7a",
+        "entities/applications/": "69c04c53",
+        "to-be/overview.md": "62789a5c",
+        "to-be/design-decisions.md": "735fe495",
+        "queries/open-questions.md": "25051cc8"
+      },
+      "sectionReprojToken": "g6",
+      "state": "synced"
+    },
+    "current-state": {
+      "sources": [
+        "as-is/overview.md",
+        "as-is/process.bpmn",
+        "as-is/steps/",
+        "as-is/metrics.md",
+        "as-is/pain-points.md",
+        "as-is/scheduling-and-triggers.md"
+      ],
+      "sourceHash": "b2f820f4",
+      "sourceHashes": {
+        "as-is/overview.md": "1b9e0641",
+        "as-is/process.bpmn": "a64ada00",
+        "as-is/steps/": "e9656726",
+        "as-is/metrics.md": "0a28f8cb",
+        "as-is/pain-points.md": "4b4d170e",
+        "as-is/scheduling-and-triggers.md": "473bac98"
+      },
+      "sectionReprojToken": "g5",
+      "state": "synced"
+    },
+    "target-state": {
+      "sources": [
+        "to-be/overview.md",
+        "to-be/process.bpmn",
+        "to-be/bpmn-details.md",
+        "to-be/transformation-decisions.md",
+        "to-be/participants-and-lanes.md",
+        "to-be/events-and-triggers.md",
+        "to-be/activities.md",
+        "to-be/gateways-and-routes.md",
+        "to-be/message-and-timer-flows.md",
+        "to-be/data-objects.md",
+        "to-be/transaction-state-model.md",
+        "to-be/exception-handling.md",
+        "to-be/allocation-handoff.md",
+        "to-be/benefits.md",
+        "queries/open-questions.md",
+        "as-is/business-rules.md"
+      ],
+      "sourceHash": "7e3557a0",
+      "sourceHashes": {
+        "to-be/overview.md": "62789a5c",
+        "to-be/process.bpmn": "fac658aa",
+        "to-be/bpmn-details.md": "ef0dc2c5",
+        "to-be/transformation-decisions.md": "9eda9a25",
+        "to-be/participants-and-lanes.md": "cdeccc34",
+        "to-be/events-and-triggers.md": "f0ed23c6",
+        "to-be/activities.md": "e9109eea",
+        "to-be/gateways-and-routes.md": "f74cb79a",
+        "to-be/message-and-timer-flows.md": "46b2f04b",
+        "to-be/data-objects.md": "b6cfa632",
+        "to-be/transaction-state-model.md": "5571f33f",
+        "to-be/exception-handling.md": "612cedb6",
+        "to-be/allocation-handoff.md": "cf6657ff",
+        "to-be/benefits.md": "c617945b",
+        "queries/open-questions.md": "25051cc8",
+        "as-is/business-rules.md": "e0f2af6c"
+      },
+      "sectionReprojToken": "g15",
+      "state": "synced"
+    },
+    "business-rules": {
+      "sources": [
+        "as-is/business-rules.md",
+        "as-is/scheduling-and-triggers.md",
+        "as-is/exception-handling.md",
+        "queries/open-questions.md",
+        "to-be/business-rules.md",
+        "to-be/allocation-handoff.md"
+      ],
+      "sourceHash": "7e65a403",
+      "sourceHashes": {
+        "as-is/business-rules.md": "e0f2af6c",
+        "as-is/scheduling-and-triggers.md": "473bac98",
+        "as-is/exception-handling.md": "edec32a1",
+        "queries/open-questions.md": "25051cc8",
+        "to-be/business-rules.md": "16908200",
+        "to-be/allocation-handoff.md": "cf6657ff"
+      },
+      "sectionReprojToken": "g7",
+      "state": "synced"
+    },
+    "data-model": {
+      "sources": [
+        "entities/artifacts/",
+        "as-is/data-inputs-outputs.md",
+        "to-be/data-objects.md",
+        "queries/open-questions.md"
+      ],
+      "sourceHash": "3c60a9aa",
+      "sourceHashes": {
+        "entities/artifacts/": "f8b6f79f",
+        "as-is/data-inputs-outputs.md": "0f5d9994",
+        "to-be/data-objects.md": "b6cfa632",
+        "queries/open-questions.md": "ca1862ef"
+      },
+      "sectionReprojToken": "g4",
+      "state": "behind"
+    },
+    "people": {
+      "sources": [
+        "entities/people/"
+      ],
+      "sourceHash": "157b1a94",
+      "sourceHashes": {
+        "entities/people/": "157b1a94"
+      },
+      "sectionReprojToken": "g5",
+      "state": "synced"
+    },
+    "raci": {
+      "sources": [
+        "entities/people/raci.md"
+      ],
+      "sourceHash": "157b1a94",
+      "sourceHashes": {
+        "entities/people/raci.md": "157b1a94"
+      },
+      "sectionReprojToken": "g4",
+      "state": "synced"
+    },
+    "exceptions": {
+      "sources": [
+        "as-is/exception-handling.md",
+        "queries/open-questions.md",
+        "to-be/exception-handling.md"
+      ],
+      "sourceHash": "152418a9",
+      "sourceHashes": {
+        "as-is/exception-handling.md": "edec32a1",
+        "queries/open-questions.md": "25051cc8",
+        "to-be/exception-handling.md": "612cedb6"
+      },
+      "sectionReprojToken": "g4",
+      "state": "synced"
+    },
+    "compliance": {
+      "sources": [
+        "as-is/compliance.md",
+        "as-is/business-rules.md",
+        "to-be/business-rules.md",
+        "queries/open-questions.md"
+      ],
+      "sourceHash": "b40f2199",
+      "sourceHashes": {
+        "as-is/compliance.md": "84554c85",
+        "as-is/business-rules.md": "e0f2af6c",
+        "to-be/business-rules.md": "16908200",
+        "queries/open-questions.md": "25051cc8"
+      },
+      "sectionReprojToken": "g2",
+      "state": "synced"
+    },
+    "kpis": {
+      "sources": [
+        "to-be/benefits.md",
+        "to-be/kpis-and-monitoring.md",
+        "as-is/scheduling-and-triggers.md",
+        "as-is/exception-handling.md",
+        "queries/open-questions.md"
+      ],
+      "sourceHash": "501c64fa",
+      "sourceHashes": {
+        "to-be/benefits.md": "c617945b",
+        "to-be/kpis-and-monitoring.md": "79f5764b",
+        "as-is/scheduling-and-triggers.md": "473bac98",
+        "as-is/exception-handling.md": "edec32a1",
+        "queries/open-questions.md": "25051cc8"
+      },
+      "sectionReprojToken": "g4",
+      "state": "synced"
+    },
+    "assumptions-risks": {
+      "sources": [
+        "queries/",
+        "as-is/scope.md",
+        "as-is/scheduling-and-triggers.md",
+        "as-is/exception-handling.md",
+        "as-is/data-inputs-outputs.md",
+        "to-be/allocation-handoff.md"
+      ],
+      "sourceHash": "27f6321e",
+      "sourceHashes": {
+        "queries/": "25051cc8",
+        "as-is/scope.md": "68ae3a7a",
+        "as-is/scheduling-and-triggers.md": "473bac98",
+        "as-is/exception-handling.md": "edec32a1",
+        "as-is/data-inputs-outputs.md": "0f5d9994",
+        "to-be/allocation-handoff.md": "cf6657ff"
+      },
+      "sectionReprojToken": "g6",
+      "state": "synced"
+    },
+    "glossary": {
+      "sources": [
+        "entities/"
+      ],
+      "sourceHash": "80297db0",
+      "sourceHashes": {
+        "entities/": "80297db0"
+      },
+      "sectionReprojToken": "g0",
+      "state": "behind"
+    },
+    "next-steps": {
+      "sources": [
+        "queries/open-questions.md",
+        "as-is/business-rules.md"
+      ],
+      "sourceHash": "0e7c3045",
+      "sourceHashes": {
+        "queries/open-questions.md": "25051cc8",
+        "as-is/business-rules.md": "e0f2af6c"
+      },
+      "sectionReprojToken": "g4",
+      "state": "synced"
+    },
+    "appendix-a": {
+      "sources": [
+        "derived"
+      ],
+      "sourceHash": "\u0000absent\u0000",
+      "sourceHashes": {
+        "derived": "\u0000absent\u0000"
+      },
+      "sectionReprojToken": "g1",
+      "state": "synced"
+    }
+  },
+  "metadata": {
+    "client": "McDonald’s South Africa",
+    "author": "FIRtech Business Analysis",
+    "date": "23 November 2026",
+    "version": "1.0"
+  },
+  "lastDownload": {
+    "at": "2026-12-08T15:10:31.567Z",
+    "draftHash": "347a3035"
+  }
+}
