@@ -800,30 +800,32 @@ Portal-specific access instructions, passwords, workload sizing and privacy clas
 
 <!-- pdd:section id=glossary sources=entities/ reproj=g0 -->
 # 12. Glossary
-
-The terms below distinguish portal retrieval from downstream invoice processing and describe the confirmed checkpoint and exception outcomes.
+These terms distinguish the current nightly retrieval process from the CR057 design. In CR057, **downloading an invoice, completing collection, sending it to AP, and picking it up for processing are separate milestones**.
 
 *Table 15. Glossary*
 
 | Term | Definition |
 |---|---|
-| AP (Accounts Payable) | The collection bot emails the saved invoice to the dedicated AP mailbox; a separate mailbox-monitoring bot picks it up for downstream processing. |
-| CC (Cost Centre) | Cost-centre allocation selected in the adjacent SAP process when vendor-master matching fails. |
-| Checkpoint | Per-portal progress marker used to compare invoice dates and control the next retrieval boundary. |
-| Downloaded invoice | Municipal invoice retrieved as a file from a portal. Successful download completes that portal's nightly retrieval work. |
-| GL (General Ledger) | General-ledger account allocation handled in the adjacent SAP process. |
-| Group UAT | User acceptance testing of all additional portals as a cohort before they are enabled together. |
-| Login/search failure | Portal access or account search did not complete successfully. One retry is permitted. |
-| Municipal portal | External municipality customer portal used to search an account and retrieve invoices. |
-| Nightly run | Scheduled execution that checks enabled portals sequentially and reports outcomes. |
-| No-invoice outcome | Search completed but no new invoice was found after the checkpoint; the checkpoint remains unchanged. |
-| Partial run | Run outcome indicating one or more recorded portal, database/checkpoint, or reporting failures. |
-| Persistent portal failure | Login/search or retrieval still fails after the single permitted retry. It is recorded and notified; the checkpoint is retained. |
-| Portal sequence | The configured order in which enabled portals are checked. The future sequence is not yet finalized. |
-| Retrieval failure | The invoice file could not be downloaded successfully; one retry is permitted. |
-| SAP vendor master | Adjacent SAP reference used for CC/GL allocation; update ownership is outside nightly retrieval. |
-| Successful download | Invoice file retrieval completed successfully; the portal checkpoint advances independently of SAP/AP work. |
-| UAT (User Acceptance Testing) | Business testing used to confirm process behavior before a release or portal cohort is enabled. |
+| AP (Accounts Payable) mailbox | In CR057, the dedicated mailbox that receives saved invoices from the collection bot. |
+| AP delivery | In CR057, sending the saved invoice to the dedicated AP mailbox and recording the send outcome. Delivery is tracked separately from collection and does not mean the invoice has been picked up or processed. |
+| AP mailbox pickup | The separate downstream bot’s retrieval of an emailed invoice for processing. Pickup does not determine whether collection is complete. |
+| Checkpoint | A saved per-portal progress marker used to identify newly available invoices. In CR057, the applicable checkpoint advances when the correct invoice PDF is saved and linked. It stays unchanged when no new invoice is found or retrieval fails. |
+| Collection complete | In CR057, the correct invoice PDF has been saved and its link recorded in the register. AP delivery, mailbox pickup, and SAP allocation are not prerequisites. |
+| Confirmed exact duplicate | An invoice verified as the same PDF already collected. The result links to the existing file; the process does not store or email it again. |
+| Downloaded invoice | A municipal invoice PDF retrieved from a portal. Download alone does not complete collection in CR057. |
+| Finance run summary | A separate post-run report of collected and outstanding invoices. It is not the invoice email sent to AP. |
+| Group UAT (User Acceptance Testing) | Business testing of all additional portals as a group. The additions are enabled together only after the group passes UAT. |
+| Login/search failure | The portal login or account search does not complete successfully. The process retries once. |
+| Municipal portal | A municipality’s online service for finding configured accounts and retrieving invoices. |
+| Nightly run | One scheduled execution that checks enabled portals in their configured order and reports the outcomes. |
+| No-new-invoice outcome | The search completed but found no new invoice after the checkpoint. This is not a failure, and the checkpoint remains unchanged. |
+| Partial run | A CR057 run outcome for a run with a recorded failure, such as a persistent portal, database, or reporting failure. Other work continues where possible. |
+| Persistent portal failure | A portal access, search, or retrieval failure that remains after one retry. The process records the reason, notifies Automation Support, and retains the affected checkpoint. |
+| Portal sequence | The configured order in which the nightly run checks enabled municipal portals. |
+| Possible duplicate | A review flag applied to every invoice for the same municipal account and month, even when amounts differ. It does not establish an exact duplicate or delay normal AP delivery or checkpoint advancement. |
+| Register | In CR057, the SQL Server record of collection outcomes, saved invoice links, delivery status, and checkpoints. The PDFs are stored separately in SharePoint. |
+| Retrieval failure | The invoice PDF could not be downloaded successfully. The process retries once. |
+| SAP allocation (CC/GL) | The downstream assignment of a cost centre (CC) and general ledger (GL) account. The SAP vendor master supports this assignment. It is outside nightly retrieval and does not determine whether collection is complete. |
 
 [Refine section](delegate:refine-section?section=glossary)
 
