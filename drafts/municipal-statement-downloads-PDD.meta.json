@@ -237,12 +237,12 @@
       "sources": [
         "entities/"
       ],
-      "sourceHash": "80297db0",
+      "sourceHash": "6d866ae0",
       "sourceHashes": {
-        "entities/": "80297db0"
+        "entities/": "6d866ae0"
       },
-      "sectionReprojToken": "g0",
-      "state": "behind"
+      "sectionReprojToken": "g1",
+      "state": "synced"
     },
     "next-steps": {
       "sources": [
@@ -276,7 +276,7 @@
     "version": "1.0"
   },
   "lastDownload": {
-    "at": "2026-12-08T15:10:31.567Z",
-    "draftHash": "347a3035"
+    "at": "2026-12-14T13:24:02.211Z",
+    "draftHash": "ae906cfb"
   }
 }
