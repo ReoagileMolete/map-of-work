@@ -1,0 +1,14 @@
+schemaVersion: 2
+id: CR-2
+title: Corrections to the current process
+objective: Correct the current process where it does not match how the work is done.
+kind: correction
+owner: human:09ebc473-d6da-472d-89a0-809dcdf7f191
+bump: patch
+base:
+  version: 1.0.0
+  revision: 4192056a7bb7d8648117ab8b1b232afa9203b7a7
+state: draft
+version: 1
+documents: []
+selectedDocuments: {}
